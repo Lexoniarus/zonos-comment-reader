@@ -9,14 +9,13 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '24'
+          node-version: "24"
           cache: npm
       - run: npm ci
       - run: npm run check
       - run: npm run package
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
-      - run: npm run package
       - uses: actions/upload-artifact@v4
         with:
           name: zonos-comment-reader
@@ -27,7 +26,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '24'
+          node-version: "24"
           cache: npm
       - run: npm ci
       - run: npm test -- tests/unit/installer-windows.test.ts tests/unit/installer-guide.test.ts

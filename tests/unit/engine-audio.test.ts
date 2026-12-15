@@ -16,18 +16,38 @@ class ContextStub {
   state: AudioContextState = 'suspended';
   destination = new NodeStub();
   sources: SourceStub[] = [];
-  resume = vi.fn(async () => { this.state = 'running'; });
-  suspend = vi.fn(async () => { this.state = 'suspended'; });
-  close = vi.fn(async () => { this.state = 'closed'; });
-  createGain() { return Object.assign(new NodeStub(), { gain: { value: 1 } }); }
-  createDynamicsCompressor() {
-    return Object.assign(new NodeStub(), { threshold: {}, knee: {}, ratio: {}, attack: {}, release: {} });
+  resume = vi.fn(async () => {
+    this.state = 'running';
+  });
+  suspend = vi.fn(async () => {
+    this.state = 'suspended';
+  });
+  close = vi.fn(async () => {
+    this.state = 'closed';
+  });
+  createGain() {
+    return Object.assign(new NodeStub(), { gain: { value: 1 } });
   }
-  createWaveShaper() { return Object.assign(new NodeStub(), { curve: null }); }
+  createDynamicsCompressor() {
+    return Object.assign(new NodeStub(), {
+      threshold: {},
+      knee: {},
+      ratio: {},
+      attack: {},
+      release: {},
+    });
+  }
+  createWaveShaper() {
+    return Object.assign(new NodeStub(), { curve: null });
+  }
   createBuffer(_channels: number, length: number, rate: number) {
     return { duration: length / rate, copyToChannel: vi.fn() };
   }
-  createBufferSource() { const source = new SourceStub(); this.sources.push(source); return source; }
+  createBufferSource() {
+    const source = new SourceStub();
+    this.sources.push(source);
+    return source;
+  }
 }
 
 afterEach(() => vi.unstubAllGlobals());
@@ -35,7 +55,12 @@ afterEach(() => vi.unstubAllGlobals());
 describe('streaming audio output', () => {
   it('buffers the beginning, schedules chunks in order, and drains before completing', async () => {
     const context = new ContextStub();
-    vi.stubGlobal('AudioContext', class { constructor() { return context; } });
+    vi.stubGlobal(
+      'AudioContext',
+      vi.fn(function AudioContextMock() {
+        return context;
+      }),
+    );
     const audio = new StreamingAudioOutput();
     await audio.unlock();
     audio.begin();
@@ -53,7 +78,12 @@ describe('streaming audio output', () => {
 
   it('pauses the playback clock, stops every scheduled source, and releases the context', async () => {
     const context = new ContextStub();
-    vi.stubGlobal('AudioContext', class { constructor() { return context; } });
+    vi.stubGlobal(
+      'AudioContext',
+      vi.fn(function AudioContextMock() {
+        return context;
+      }),
+    );
     const audio = new StreamingAudioOutput();
     await audio.unlock();
     audio.begin();

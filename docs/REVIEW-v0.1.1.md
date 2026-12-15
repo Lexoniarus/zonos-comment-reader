@@ -7,11 +7,11 @@ Sicherheitsaudit des Sprachmodells oder aller Browser-/GPU-Komponenten.
 
 ## Gefunden und behoben
 
-| Befund | Korrektur und Nachweis |
-| --- | --- |
+| Befund                                                                                                                                                   | Korrektur und Nachweis                                                                                                                                                                                   |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Ein Kommentar, der nur einen Link enthält, ersetzt laufende Wiedergabe durch eine leere Warteschlange und lässt den Status auf „Wird vorgelesen“ stehen. | Vorlesbarer Text wird vor dem Ersetzen geprüft. Laufende oder pausierte Wiedergabe bleibt erhalten; ein Hinweis erklärt den nicht vorlesbaren Kommentar. Zwei Regressionstests decken beide Zustände ab. |
-| „Start“ ist bei der ersten Nutzung aktiviert, führt vor der Audiofreigabe aber keine erkennbare Aktion aus. | Der Knopf heißt in diesem Zustand „Einrichten“ und öffnet den Stimmen-Tab. Browser-Test prüft Einrichtung, Aktivierung und Rückkehr zu YouTube. |
-| Beim ersten Wechsel einer alten manuellen Installation zum Windows-Helfer können zwei Chrome-Erweiterungen gleichzeitig aktiviert bleiben. | Startanleitung, README und Kurztext erklären das Entfernen des alten Chrome-Eintrags oder das manuelle Aktualisieren im bisherigen Ordner. Danach YouTube neu laden. |
+| „Start“ ist bei der ersten Nutzung aktiviert, führt vor der Audiofreigabe aber keine erkennbare Aktion aus.                                              | Der Knopf heißt in diesem Zustand „Einrichten“ und öffnet den Stimmen-Tab. Browser-Test prüft Einrichtung, Aktivierung und Rückkehr zu YouTube.                                                          |
+| Beim ersten Wechsel einer alten manuellen Installation zum Windows-Helfer können zwei Chrome-Erweiterungen gleichzeitig aktiviert bleiben.               | Startanleitung, README und Kurztext erklären das Entfernen des alten Chrome-Eintrags oder das manuelle Aktualisieren im bisherigen Ordner. Danach YouTube neu laden.                                     |
 
 ## Zusätzlich geprüft
 

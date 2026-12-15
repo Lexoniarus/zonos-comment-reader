@@ -1,11 +1,15 @@
 import { describe, expect, it, vi } from 'vitest';
-import { ZonosEngine, MODELS_URL, type EngineInstance } from '../../src/engine/zonos-engine';
+import { type EngineInstance, MODELS_URL, ZonosEngine } from '../../src/engine/zonos-engine';
 import { VOICES } from '../../src/shared/voices';
 
-function fixture(response: () => Response | Promise<Response> = () => new Response(new Uint8Array(new Float32Array([0.1]).buffer))) {
+function fixture(
+  response: () => Response | Promise<Response> = () =>
+    new Response(new Uint8Array(new Float32Array([0.1]).buffer)),
+) {
   const instance: EngineInstance = {
     engine: { init: vi.fn(async () => {}), onFatal: vi.fn() },
-    localFetch: vi.fn(async () => response()), dispose: vi.fn(),
+    localFetch: vi.fn(async () => response()),
+    dispose: vi.fn(),
   };
   const loadModule = vi.fn(async () => ({ createEngine: () => instance }));
   const engine = new ZonosEngine({ loadModule, gpuAvailable: () => true });
@@ -22,13 +26,21 @@ describe('Zonos adapter', () => {
     const { engine, instance, loadModule } = fixture();
     await Promise.all([engine.initialize(() => {}), engine.initialize(() => {})]);
     expect(loadModule).toHaveBeenCalledTimes(1);
-    expect(instance.engine.init).toHaveBeenCalledWith(expect.any(Function), { base: MODELS_URL, cache: true });
+    expect(instance.engine.init).toHaveBeenCalledWith(expect.any(Function), {
+      base: MODELS_URL,
+      cache: true,
+    });
     for (const voice of VOICES) {
-      for await (const _ of engine.stream('Test.', voice.id, new AbortController().signal)) { /* drain */ }
+      for await (const _ of engine.stream('Test.', voice.id, new AbortController().signal)) {
+        /* drain */
+      }
       const request = vi.mocked(instance.localFetch).mock.lastCall?.[1];
       expect(JSON.parse(String(request?.body))).toMatchObject({
-        language: 'de', speaker_mode: 'embedding', speaker_embedding_id: voice.speakerId,
-        decoder: 'keep2_plain', stream_codebooks: 10,
+        language: 'de',
+        speaker_mode: 'embedding',
+        speaker_embedding_id: voice.speakerId,
+        decoder: 'keep2_plain',
+        stream_codebooks: 10,
       });
     }
   });
@@ -36,13 +48,20 @@ describe('Zonos adapter', () => {
   it('reassembles float32 samples split across arbitrary transport chunks', async () => {
     const samples = new Float32Array([0.25, -0.5, 0.125, 0]);
     const bytes = new Uint8Array(samples.buffer);
-    const { engine } = fixture(() => new Response(new ReadableStream({ start(controller) {
-      controller.enqueue(bytes.slice(0, 3));
-      controller.enqueue(bytes.slice(3, 5));
-      controller.enqueue(bytes.slice(5, 13));
-      controller.enqueue(bytes.slice(13));
-      controller.close();
-    } })));
+    const { engine } = fixture(
+      () =>
+        new Response(
+          new ReadableStream({
+            start(controller) {
+              controller.enqueue(bytes.slice(0, 3));
+              controller.enqueue(bytes.slice(3, 5));
+              controller.enqueue(bytes.slice(5, 13));
+              controller.enqueue(bytes.slice(13));
+              controller.close();
+            },
+          }),
+        ),
+    );
     await engine.initialize(() => {});
     expect(await collect(engine)).toEqual([...samples]);
   });
@@ -52,7 +71,8 @@ describe('Zonos adapter', () => {
       () => new Response(new Uint8Array([0, 0, 0])),
       () => new Response(new Uint8Array()),
       () => new Response(new Uint8Array(new Float32Array([Number.NaN]).buffer)),
-      () => new Response(new Uint8Array([0, 0, 0, 0]), { headers: { 'x-audio-sample-rate': '24000' } }),
+      () =>
+        new Response(new Uint8Array([0, 0, 0, 0]), { headers: { 'x-audio-sample-rate': '24000' } }),
     ]) {
       const { engine } = fixture(response);
       await engine.initialize(() => {});
@@ -73,7 +93,9 @@ describe('Zonos adapter', () => {
   });
 
   it('propagates structured inference errors', async () => {
-    const { engine } = fixture(() => Response.json({ detail: 'Unknown speaker.' }, { status: 400 }));
+    const { engine } = fixture(() =>
+      Response.json({ detail: 'Unknown speaker.' }, { status: 400 }),
+    );
     await engine.initialize(() => {});
     await expect(collect(engine)).rejects.toThrow('Unknown speaker.');
   });
