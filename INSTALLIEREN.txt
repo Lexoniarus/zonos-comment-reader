@@ -1,18 +1,24 @@
-Zonos Comment Reader v0.1.0
+Zonos Comment Reader – einfach einrichten
 
-1. Dieses ZIP vollständig entpacken.
-2. In Chrome chrome://extensions öffnen und Entwicklermodus einschalten.
-3. "Entpackte Erweiterung laden" wählen und diesen Ordner mit manifest.json öffnen.
-4. YouTube neu laden, ein normales Video öffnen und zu den Kommentaren scrollen.
-5. Bei einem Kommentar "Vorlesen" wählen. Im Stimmen-Tab einmal "Stimmen starten"
-   anklicken und den ersten Modelldownload abwarten. Danach zurück zu YouTube.
+1. Das ZIP vollständig entpacken.
+2. Unter Windows: Windows-Einrichtung.cmd doppelklicken.
+   Unter macOS/Linux oder für die manuelle Einrichtung: START-HIER.html öffnen.
+3. Der bebilderten Anleitung folgen. Chrome verlangt einmal den Entwicklermodus
+   und "Entpackte Erweiterung laden". Ausgewählt wird der Ordner Erweiterung.
+4. Die Erweiterung öffnet ihre Ersteinrichtung. "Stimmen starten" wählen und
+   den ersten Download von ungefähr 1 GB abwarten. Danach "Zu YouTube" anklicken.
+5. YouTube-Seiten neu laden. Unter den Kommentaren erscheint "Vorlesen".
 
-Der Stimmen-Tab muss geöffnet bleiben. Es ist kein Python-Backend nötig.
-Voraussetzung: aktueller Desktop-Chrome mit WebGPU und Hardwarebeschleunigung.
+Der Stimmen-Tab bleibt geöffnet; alle Kommentare steuerst du auf YouTube.
+Kein Konto, Python oder Administratorzugriff erforderlich.
+Voraussetzung: aktueller Desktop-Chrome mit WebGPU/Hardwarebeschleunigung.
 
-Vorlesen startet einen Kommentar; + hängt ihn an. Die Steuerleiste über den
-Kommentaren bietet Start/Pause, Weiter, Stoppen, zehn geladene Kommentare und
-die Stimmenauswahl. Alle sechs Stimmen lesen auf Deutsch.
+Bei Updates die Windows-Einrichtung erneut ausführen und in chrome://extensions
+bei Zonos Comment Reader auf Neu laden klicken. Anschließend YouTube neu laden.
+Manuell installierte Erweiterungen bleiben in ihrem bisherigen dauerhaften Ordner.
+Beim ersten Wechsel von einer alten manuellen Installation zum Windows-Helfer
+den alten Zonos-Eintrag in Chrome entfernen, bevor der neue Ordner geladen wird.
+Nur eine Version aktiviert lassen und danach YouTube neu laden.
 
 Hilfe, Quellcode und Updates:
 https://github.com/Lexoniarus/zonos-comment-reader

@@ -127,6 +127,9 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 });
 
 chrome.action.onClicked.addListener(() => { void ensureEngine(true); });
+chrome.runtime.onInstalled.addListener(details => {
+  if (details.reason === 'install') void ensureEngine(true);
+});
 chrome.tabs.onRemoved.addListener(tabId => {
   void (async () => {
     const saved = await chrome.storage.session.get(ENGINE_TAB);

@@ -27,6 +27,8 @@ test('real WebGPU: six voices from YouTube controls and offline engine restart',
     await context.route('https://www.youtube.com/**',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><title>YouTube integration</title><ytd-comments id="comments"><div id="header"></div><ytd-comment-view-model data-comment-id="integration"><a id="author-text" href="/@integration">@integration</a><p id="content-text">Hallo zusammen. Ich lese diesen Kommentar direkt auf YouTube vor.</p></ytd-comment-view-model></ytd-comments>'}));
     const sw=context.serviceWorkers()[0]||await context.waitForEvent('serviceworker');
     const id=new URL(sw.url()).hostname;
+    const welcome=context.pages().find(p=>p.url()===`chrome-extension://${id}/engine.html`);
+    if(welcome)await welcome.reload();
     const youtube=await context.newPage(); await youtube.goto('https://www.youtube.com/watch?v=integration');
     await youtube.getByRole('button',{name:'Kommentar von @integration vorlesen',exact:true}).click();
     await expect.poll(()=>context.pages().some(p=>p.url()===`chrome-extension://${id}/engine.html`)).toBe(true);

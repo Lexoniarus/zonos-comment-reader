@@ -14,7 +14,7 @@ test.beforeEach(async () => {
   await writeFile(join(extension,'vendor/zonos/engine.js'),fakeEngine);
   ctx = await chromium.launchPersistentContext(join(directory,'profile'), {
     channel: 'chromium', headless: true, executablePath: process.env.ZCR_CHROMIUM_PATH || undefined,
-    args: [`--disable-extensions-except=${extension}`,`--load-extension=${extension}`],
+    args: [`--disable-extensions-except=${extension}`,`--load-extension=${extension}`,'--mute-audio'],
     viewport: {width:1280,height:900},
   });
   const sw = ctx.serviceWorkers()[0] || await ctx.waitForEvent('serviceworker');
@@ -24,6 +24,10 @@ test.beforeEach(async () => {
   }
   extensionId = new URL(sw.url()).hostname;
   await ctx.addInitScript(()=>{if(!('gpu' in navigator))Object.defineProperty(navigator,'gpu',{value:{},configurable:true});});
+  await expect.poll(()=>ctx.pages().some(p=>p.url()===`chrome-extension://${extensionId}/engine.html`)).toBe(true);
+  const welcome=ctx.pages().find(p=>p.url()===`chrome-extension://${extensionId}/engine.html`)!;
+  await welcome.reload();
+  await expect(welcome.locator('#activate')).toBeEnabled();
   await ctx.route('https://www.youtube.com/**',r=>r.fulfill({contentType:'text/html',body:fixture}));
   page = await ctx.newPage(); await page.goto('https://www.youtube.com/watch?v=test-video');
 });
@@ -70,7 +74,8 @@ test('first ten loaded comments, deduplication, closed engine recovery and keybo
 });
 
 test('engine screen renders without a model download, including narrow viewport',async()=>{
-  const engine=await ctx.newPage(); await engine.goto(`chrome-extension://${extensionId}/engine.html`);
+  let engine=ctx.pages().find(p=>p.url()===`chrome-extension://${extensionId}/engine.html`);
+  if(!engine){engine=await ctx.newPage();await engine.goto(`chrome-extension://${extensionId}/engine.html`);}
   await expect(engine).toHaveTitle('Zonos Comment Reader · Stimmen');
   await expect(engine.getByRole('heading',{level:1})).toContainText('Sechs Stimmen.');
   await expect(engine.locator('#voices span')).toHaveCount(6);
@@ -79,6 +84,19 @@ test('engine screen renders without a model download, including narrow viewport'
   await engine.setViewportSize({width:390,height:844});
   expect(await engine.evaluate(()=>document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await engine.screenshot({path:join(process.env.ZCR_EVIDENCE_DIR || directory,'engine-narrow.png'),fullPage:true});
+});
+
+test('first-run Einrichten focuses the welcome page and offers return to YouTube after activation',async()=>{
+  await page.getByRole('button',{name:'Kommentar von @person0 vorlesen',exact:true}).first().click();
+  const setup=page.getByRole('button',{name:'Einrichten',exact:true});
+  await expect(setup).toBeEnabled();await setup.click();
+  const engine=ctx.pages().find(p=>p.url()===`chrome-extension://${extensionId}/engine.html`)!;
+  await expect(engine.locator('#activate')).toBeEnabled();
+  await expect(engine.getByLabel('Einrichtung')).toContainText('Stimmen laden');
+  await engine.locator('#activate').click();
+  await expect(engine.getByRole('button',{name:'Zurück zu YouTube',exact:true})).toBeVisible();
+  await engine.getByRole('button',{name:'Zurück zu YouTube',exact:true}).click();
+  await expect(page.locator('.zcr-status')).toContainText('Wird vorgelesen');
 });
 
 test('pause → stop → new speech resumes, and hard navigation stops it',async()=>{

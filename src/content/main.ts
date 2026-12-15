@@ -64,7 +64,10 @@ function createBar(): HTMLElement {
   node.setAttribute('aria-label', 'Zonos Kommentar-Vorleser');
   node.append(element('h3', 'Zonos · Kommentare vorlesen', 'zcr-heading'));
   const row = element('div', undefined, 'zcr-buttons');
-  playButton = button('Start', () => command({ type: 'resume' }));
+  playButton = button('Start', () => {
+    if (['needs-activation', 'error'].includes(state.status)) void request({ type: 'reader:open-engine' });
+    else command({ type: 'resume' });
+  });
   pauseButton = button('Pause', () => command({ type: 'pause' }));
   nextButton = button('Weiter', () => command({ type: 'next' }));
   stopButton = button('Stoppen', () => command({ type: 'stop' }));
@@ -104,6 +107,7 @@ function render(): void {
   const busyElsewhere = !relevant && Boolean(state.current || state.queue.length);
   const active = relevant && Boolean(state.current || state.queue.length);
   const paused = state.status === 'paused';
+  playButton.textContent = ['needs-activation', 'error'].includes(state.status) ? 'Einrichten' : 'Start';
   playButton.disabled = !active || state.status === 'playing' || state.status === 'loading';
   pauseButton.disabled = !active || paused || state.status !== 'playing';
   nextButton.disabled = !active;

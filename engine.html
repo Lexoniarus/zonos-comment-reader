@@ -3,15 +3,21 @@
 <body><main>
   <header><span class="mark" aria-hidden="true">z.</span><span>LOKAL IN DEINEM BROWSER</span></header>
   <h1>Sechs Stimmen.<br>Deine Kommentare.</h1>
-  <p class="intro">Lass diesen Tab geöffnet. Auswählen und vorlesen kannst du direkt auf YouTube.</p>
+  <p class="intro">Einmal einrichten. Danach wählst du Kommentare direkt auf YouTube aus.</p>
+  <ol class="setup-steps" aria-label="Einrichtung">
+    <li id="setup-step-download" aria-current="step"><span>1</span><div><strong>Stimmen laden</strong><small>Einmal ca. 1 GB direkt von Hugging Face. Danach bleiben die Daten in deinem Browser.</small></div></li>
+    <li id="setup-step-ready"><span>2</span><div><strong>Zurück zu YouTube</strong><small>Diesen Tab geöffnet lassen. Vorlesen, Pause und Stimmenwechsel bedienst du auf YouTube.</small></div></li>
+  </ol>
   <section class="card" aria-label="Stimmensteuerung">
     <div class="status-row"><span id="status-dot"></span><strong id="status" role="status" aria-live="polite">Bereit zum Starten</strong></div>
     <progress id="progress" max="1" value="0" hidden></progress>
     <p id="detail">Beim ersten Start lädt Zonos die Modelldaten. Deine Kommentare bleiben auf diesem Gerät.</p>
-    <button id="activate" type="button">Stimmen starten</button>
+    <button id="activate" type="button" disabled>Stimmen starten</button>
+    <button id="return-youtube" type="button" hidden>Zu YouTube</button>
     <div id="transport" hidden><button id="pause" type="button">Pause</button><button id="next" type="button">Weiter</button><button id="stop" type="button">Stoppen</button></div>
     <p id="current"></p><p id="queue"></p>
   </section>
   <div class="voices" id="voices" aria-label="Enthaltene Stimmen"></div>
-  <footer>ZONOS3-Mini · WebGPU · v0.1.0 <a href="https://github.com/Lexoniarus/zonos-comment-reader" target="_blank" rel="noreferrer">Quellcode & Hilfe ↗</a></footer>
+  <details class="help"><summary>Wenn die Einrichtung nicht weitergeht</summary><p>Die Stimmen benötigen einen aktuellen Chrome mit Hardwarebeschleunigung. Die Daten werden einmal von Hugging Face geladen; deine Kommentare bleiben auf deinem Gerät. Nach einem Fehler kannst du es erneut versuchen.</p><p><a href="https://github.com/Lexoniarus/zonos-comment-reader#installieren" target="_blank" rel="noreferrer">Installationshilfe öffnen ↗</a></p></details>
+  <footer>ZONOS3-Mini · WebGPU · <span id="version"></span> <a href="https://github.com/Lexoniarus/zonos-comment-reader" target="_blank" rel="noreferrer">Quellcode & Hilfe ↗</a></footer>
 </main><script type="module" src="/src/engine/main.ts"></script></body></html>

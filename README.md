@@ -6,22 +6,60 @@ Stimmen-Tab übernimmt die Spracherzeugung.
 
 ## Installieren
 
-1. Unter [Releases](https://github.com/Lexoniarus/zonos-comment-reader/releases/latest)
-   `zonos-comment-reader-v0.1.0.zip` herunterladen und entpacken.
-2. `chrome://extensions` öffnen und **Entwicklermodus** einschalten.
-3. **Entpackte Erweiterung laden** wählen und den entpackten Ordner auswählen,
-   in dem `manifest.json` liegt.
-4. Bereits geöffnete YouTube-Seiten neu laden. Eine normale Videoseite öffnen
-   und zu den Kommentaren scrollen.
-5. Bei einem Kommentar **Vorlesen** anklicken. Im neu geöffneten Stimmen-Tab
-   einmal **Stimmen starten** wählen. Der erste Start lädt die benötigten
-   Modelldaten herunter. Danach zurück zu YouTube wechseln und den Stimmen-Tab
-   geöffnet lassen.
+**[Aktuelle Version herunterladen](https://github.com/Lexoniarus/zonos-comment-reader/releases/latest)**
+und das ZIP vollständig entpacken.
 
-Bei einem Update das neue ZIP entpacken, den Ordner unter `chrome://extensions`
-aktualisieren bzw. neu laden und YouTube neu laden. Bei einer Neuinstallation
-unter einem anderen Erweiterungspfad kann Chrome einen separaten Modell-Cache
-anlegen. Der Download ist kein Bestandteil des kleinen Erweiterungs-ZIPs.
+### Unter Windows
+
+1. **`Windows-Einrichtung.cmd` doppelklicken.** Die Erweiterung wird ohne
+   Administratorrechte in deinen Benutzerordner kopiert. Der Helfer öffnet
+   die bebilderte Anleitung und, wenn vorhanden, Chrome zur Einrichtung.
+2. In Chrome **Entwicklermodus** einschalten und **Entpackte Erweiterung laden**
+   wählen. Den vorbereiteten Ordnerpfad aus der Zwischenablage einfügen
+   (Strg+V). Die Anleitung zeigt den Pfad ebenfalls an.
+3. Die Erweiterung öffnet ihre Ersteinrichtung. **Stimmen starten** wählen,
+   den ersten Download von ungefähr 1 GB abwarten und dann **Zu YouTube** wählen.
+   Bereits offene YouTube-Seiten einmal neu laden.
+
+Danach findest du **Vorlesen** direkt unter den YouTube-Kommentaren. Der
+Stimmen-Tab bleibt geöffnet; du musst für weitere Kommentare nicht dorthin wechseln.
+
+**Was wird heruntergeladen?** Das GitHub-ZIP enthält nur die Erweiterung und
+Anleitung (rund 0,3 MB). Die ungefähr 1 GB Modelldaten lädt dein Browser direkt
+aus dem öffentlichen Zyphra-Repository auf Hugging Face. Sie laufen weder über
+unser GitHub-Release noch über einen Server von uns. Danach bleiben sie im lokalen
+Browser-Cache. Es ist kein eigener API-Schlüssel erforderlich.
+
+### Unter macOS/Linux oder manuell
+
+`START-HIER.html` öffnen und der Anleitung folgen. Ausgewählt wird der im ZIP
+enthaltene Ordner **`Erweiterung`**, in dem `manifest.json` liegt. Diesen Ordner
+an einem dauerhaften Ort aufbewahren. Node.js und Python sind zum Benutzen
+der Erweiterung nicht erforderlich.
+
+### Aktualisieren
+
+Unter Windows den Helfer aus dem neuen ZIP erneut ausführen, anschließend in
+`chrome://extensions` bei **Zonos Comment Reader** auf **Neu laden ↻** klicken
+und YouTube neu laden. Die Dateien werden im gleichen Ordner aktualisiert.
+Bei manueller Installation den Inhalt von `Erweiterung` in den bisherigen
+Erweiterungsordner kopieren und dort ebenfalls **Neu laden ↻** wählen.
+
+Der feste Ordner verhindert, dass jede ZIP-Version eine neue Erweiterung und
+einen separaten Modell-Cache bekommt. Wer zuvor v0.1.0 an einem anderen Ort
+installiert hat, kann diesen Ort manuell beibehalten; der erstmalige Wechsel
+zum Windows-Helfer verwendet einen neuen Erweiterungspfad und kann einen erneuten
+Modelldownload erfordern. In diesem Fall den alten Zonos-Eintrag in Chrome
+entfernen, bevor der neue Ordner geladen wird, und danach YouTube neu laden.
+Es soll immer nur eine Version der Erweiterung aktiviert sein.
+
+### Warum bleibt der Entwicklermodus nötig?
+
+Die GitHub-Version wird als entpackte Erweiterung installiert. Der Windows-Helfer
+bereitet Ordner und Anleitung vor, verändert aber keine Chrome-Sicherheitsregeln.
+Die normale Installation per **Zu Chrome hinzufügen** setzt eine Veröffentlichung
+im Chrome Web Store voraus. Diese Version ist dort noch nicht veröffentlicht.
+Siehe [Chrome-Verteilungsregeln](https://developer.chrome.com/docs/extensions/how-to/distribute).
 
 ## Bedienung
 
@@ -30,7 +68,8 @@ anlegen. Der Download ist kein Bestandteil des kleinen Erweiterungs-ZIPs.
   ruhende Warteschlange automatisch.
 - **10 geladene Kommentare** startet bis zu zehn bereits geladene, sichtbare
   Kommentare in ihrer angezeigten Reihenfolge. Aufgeklappte Antworten zählen mit.
-- **Start / Pause**, **Weiter** und **Stoppen** steuern die Wiedergabe.
+- **Start / Pause**, **Weiter** und **Stoppen** steuern die Wiedergabe. Solange
+  die Stimmen noch nicht eingerichtet sind, führt **Einrichten** zum Stimmen-Tab.
 - **Sechs im Wechsel** verteilt Stimmen pro Autor. Wiederkehrende Autoren
   behalten ihre Stimme innerhalb des aktuellen Videos. Alternativ eine einzelne
   Stimme für alle Kommentare auswählen.
@@ -49,7 +88,7 @@ des aktiven YouTube-Tabs wird die Wiedergabe gestoppt. Tab-Wechsel allein
 unterbrechen sie nicht. Ein neuer Vorleseauftrag aus einem anderen YouTube-Tab
 übernimmt die Wiedergabe.
 
-## Voraussetzungen und Grenzen von v0.1
+## Voraussetzungen und Grenzen
 
 - Desktop-Chrome **120 oder neuer** mit funktionsfähigem WebGPU, aktueller
   Grafikunterstützung und aktivierter Hardwarebeschleunigung. Die verwendeten
@@ -141,6 +180,9 @@ für Messdateien/Screenshots. Die Tests schließen nur die von ihnen selbst
 geöffneten Browserinstanzen.
 
 Die Softwareprüfungen ersetzen keine persönliche Hörabnahme aller Stimmen.
+
+Der erneute unabhängige Code-Review und die dabei behobenen Fehler sind in
+[REVIEW-v0.1.1.md](docs/REVIEW-v0.1.1.md) dokumentiert.
 
 ## Aufbau und Entwicklung
 
