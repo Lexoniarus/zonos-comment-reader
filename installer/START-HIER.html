@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Zonos Comment Reader · Einfach einrichten</title>
+  <style>
+    :root{font-family:Segoe UI,system-ui,sans-serif;color:#19352c;background:#f4f6ef;color-scheme:light}*{box-sizing:border-box}body{margin:0}main{max-width:900px;margin:auto;padding:40px 24px 60px}header{display:flex;align-items:center;gap:12px;font-size:13px;font-weight:650;letter-spacing:.04em}.mark{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:#19392e;color:#d4efa6;font:italic 32px Georgia,serif}h1{font-size:clamp(32px,5vw,48px);letter-spacing:-1.6px;line-height:1.12;margin:32px 0 16px}h2{font-size:21px;letter-spacing:-.3px;margin:2px 0 12px}p,li{font-size:16px;line-height:1.65}a{color:#245c47;text-underline-offset:3px}.intro{font-size:18px;max-width:680px;color:#496155}.requirements{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0}.requirements span{background:#e5eddd;border:1px solid #d5dfcc;padding:7px 12px;border-radius:99px;font-size:13px}.steps{display:grid;gap:18px;margin-top:30px}.step{display:grid;grid-template-columns:38px minmax(0,1fr);gap:16px;padding:24px;border:1px solid #d7dfd1;background:white;border-radius:18px}.number{display:grid;place-items:center;width:35px;height:35px;border-radius:50%;background:#213e30;color:#e3f3c9;font-weight:700}.step p{margin:0 0 14px}.hint{padding:14px 16px;background:#eef3e7;border-radius:10px;font-size:14px}.file{font-family:Consolas,monospace;font-size:.95em;overflow-wrap:anywhere}label{display:block;font-weight:600;font-size:14px;margin:16px 0 8px}.copy-row{display:flex;align-items:stretch;gap:8px}input{width:100%;min-width:0;border:1px solid #b6c7b5;border-radius:8px;padding:12px;color:#1b3d2c;background:#f6f9f2;font:14px Consolas,monospace}button{border:0;border-radius:8px;background:#284e3a;color:white;font:600 14px Segoe UI,system-ui,sans-serif;padding:11px 16px;cursor:pointer;white-space:nowrap}button:hover{background:#173d29}button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #98ba59;outline-offset:3px}.feedback{min-height:1.5em;font-size:13px;color:#456a37;margin-top:7px}.illustration{max-width:100%;height:auto;margin:8px 0 12px;border:1px solid #d7dfd1;border-radius:12px}ol{padding-left:22px;margin-top:0}.footnote{font-size:13px;color:#5a705d}.faq{margin-top:30px;padding:0 4px}details{border-bottom:1px solid #d7dfd1;padding:15px 0}summary{font-weight:600;cursor:pointer}details p{font-size:14px;margin:12px 0 0}footer{margin-top:30px;display:flex;gap:18px;flex-wrap:wrap;font-size:13px}strong{font-weight:650}[hidden]{display:none!important}@media(max-width:560px){main{padding:24px 14px 40px}.step{padding:19px 15px;grid-template-columns:28px minmax(0,1fr);gap:10px}.number{width:28px;height:28px}.copy-row{flex-direction:column}button{align-self:flex-start}h2{font-size:19px}}
+  </style>
+</head>
+<body>
+<main>
+  <header><span class="mark" aria-hidden="true">z.</span><span>ZONOS COMMENT READER</span></header>
+  <h1>Einmal einrichten.<br>Dann auf YouTube zuhören.</h1>
+  <p class="intro">Diese Anleitung führt dich durch die Installation. Danach liest du Kommentare direkt auf YouTube vor – mit sechs Stimmen auf Deutsch.</p>
+  <div class="requirements" aria-label="Voraussetzungen"><span>Aktueller Desktop-Chrome</span><span>Hardwarebeschleunigung / WebGPU</span><span>Etwa 1 GB für die Stimmen</span></div>
+
+  <div class="steps">
+    <section class="step" aria-labelledby="step-1">
+      <span class="number" aria-hidden="true">1</span><div>
+        <h2 id="step-1">Einen festen Platz wählen</h2>
+        <p><strong>Unter Windows am einfachsten:</strong> Im entpackten Download-Ordner auf <span class="file">Windows-Einrichtung.cmd</span> doppelklicken. Die Einrichtung kopiert die Erweiterung an einen festen Platz und öffnet diese Anleitung sowie Chrome. Der benötigte Ordnerpfad wird dabei bereits kopiert.</p>
+        <p class="hint">Du brauchst keine Administratorrechte. Wenn du bereits die durch die Windows-Einrichtung geöffnete Anleitung siehst, kannst du direkt mit Schritt 2 weitermachen.</p>
+        <p><strong>Manuell, auch auf Mac und Linux:</strong> Den gesamten entpackten Ordner dauerhaft aufbewahren, beispielsweise unter „Dokumente“. Öffne danach <span class="file">START-HIER.html</span> aus diesem Ordner erneut. Chrome liest die Erweiterung später von dort; den Ordner deshalb nicht löschen oder verschieben.</p>
+      </div>
+    </section>
+
+    <section class="step" aria-labelledby="step-2">
+      <span class="number" aria-hidden="true">2</span><div>
+        <h2 id="step-2">Die Erweiterungsseite in Chrome öffnen</h2>
+        <p>Diese Adresse kopieren, in die Adresszeile von <strong>Google Chrome</strong> einfügen und die Eingabetaste drücken. Falls die Windows-Einrichtung die Seite schon geöffnet hat, wechsle einfach dorthin.</p>
+        <label for="chrome-address">Adresse für Chrome</label>
+        <div class="copy-row"><input id="chrome-address" value="chrome://extensions/" readonly spellcheck="false"><button type="button" data-copy="chrome-address">Adresse kopieren</button></div>
+        <div class="feedback" id="address-feedback" role="status" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section class="step" aria-labelledby="step-3">
+      <span class="number" aria-hidden="true">3</span><div>
+        <h2 id="step-3">Zonos zu Chrome hinzufügen</h2>
+        <p class="hint"><strong>Schon eine ältere GitHub-Version installiert?</strong> Wenn du den Windows-Helfer zum ersten Mal nutzt, entferne den bisherigen Zonos-Eintrag auf der Chrome-Erweiterungsseite, bevor du den neuen Ordner lädst. Lass nur eine Version aktiviert und lade danach YouTube neu. Alternativ kannst du den bisherigen Ordner manuell aktualisieren.</p>
+        <svg class="illustration" viewBox="0 0 650 144" role="img" aria-labelledby="chrome-picture-title chrome-picture-desc">
+          <title id="chrome-picture-title">Die beiden benötigten Bedienelemente auf der Chrome-Erweiterungsseite</title>
+          <desc id="chrome-picture-desc">Oben rechts den Entwicklermodus einschalten. Danach links auf Entpackte Erweiterung laden klicken. Vereinfachte Darstellung.</desc>
+          <rect width="650" height="144" rx="12" fill="#fafbf8"/><path d="M0 55h650" stroke="#d7dfd1"/>
+          <text x="24" y="34" fill="#24422f" font-size="17" font-family="Segoe UI, sans-serif">Erweiterungen</text>
+          <text x="421" y="33" fill="#24422f" font-size="14" font-family="Segoe UI, sans-serif">Entwicklermodus</text>
+          <rect x="579" y="16" width="43" height="23" rx="12" fill="#406d35"/><circle cx="610" cy="27.5" r="8" fill="white"/>
+          <rect x="22" y="77" width="221" height="42" rx="8" fill="white" stroke="#406d35" stroke-width="2"/>
+          <text x="39" y="103" fill="#24422f" font-size="15" font-family="Segoe UI, sans-serif">Entpackte Erweiterung laden</text>
+          <text x="267" y="102" fill="#667a65" font-size="13" font-family="Segoe UI, sans-serif">Vereinfachte Darstellung</text>
+        </svg>
+        <ol><li>Oben rechts <strong>Entwicklermodus</strong> einschalten.</li><li>Auf <strong>Entpackte Erweiterung laden</strong> klicken.</li><li>Im Ordnerdialog den unten stehenden Pfad einfügen und diesen Ordner auswählen.</li></ol>
+        <label for="extension-path">Diesen Erweiterungsordner auswählen</label>
+        <div class="copy-row"><input id="extension-path" readonly spellcheck="false" value="Erweiterung"><button type="button" data-copy="extension-path">Ordnerpfad kopieren</button></div>
+        <div class="feedback" id="path-feedback" role="status" aria-live="polite"></div>
+        <p class="footnote">Im richtigen Ordner liegt die Datei <span class="file">manifest.json</span>. Wähle den Ordner „Erweiterung“, nicht den ganzen Download-Ordner und nicht die ZIP-Datei.</p>
+      </div>
+    </section>
+
+    <section class="step" aria-labelledby="step-4">
+      <span class="number" aria-hidden="true">4</span><div>
+        <h2 id="step-4">Stimmen starten und YouTube öffnen</h2>
+        <p>Chrome öffnet die Ersteinrichtung von Zonos. Falls sie nicht erscheint, öffne Zonos über das Erweiterungen-Symbol <strong>🧩</strong> neben der Adresszeile.</p>
+        <ol><li>In der Ersteinrichtung die <strong>Stimmen starten</strong>. Beim ersten Mal werden etwa <strong>1 GB Modelldaten</strong> geladen; den Fortschritt zeigt Zonos an.</li><li>Danach zu YouTube wechseln und bereits geöffnete Videoseiten einmal neu laden.</li><li>Zu den Kommentaren scrollen und bei einem Kommentar auf <strong>Vorlesen</strong> klicken.</li></ol>
+        <p class="hint"><strong>Den Stimmen-Tab geöffnet lassen.</strong> Er kann im Hintergrund bleiben. Kommentare auswählen, pausieren und überspringen kannst du direkt auf YouTube. Deine Kommentartexte bleiben auf deinem Gerät.</p>
+        <p class="footnote">Das kleine Erweiterungs-ZIP kommt von GitHub. Die etwa 1 GB Modelldaten lädt dein Browser direkt vom Modellanbieter Zyphra auf Hugging Face, nicht von einem Server von uns. Danach werden sie im Browser wiederverwendet; ein API-Schlüssel ist nicht nötig.</p>
+      </div>
+    </section>
+  </div>
+
+  <section class="faq" aria-label="Häufige Fragen">
+    <h2>Wenn etwas hakt</h2>
+    <details><summary>Ich finde „Entpackte Erweiterung laden“ nicht.</summary><p>Prüfe, ob du wirklich Google Chrome verwendest und auf <span class="file">chrome://extensions/</span> bist. Der Knopf erscheint erst, wenn oben rechts der Entwicklermodus eingeschaltet ist.</p></details>
+    <details><summary>Kann ich ohne Entwicklermodus installieren?</summary><p>Die GitHub-Testversion wird als entpackte Erweiterung installiert. Eine direkte Installation ohne Entwicklermodus auf Windows und Mac läuft über den Chrome Web Store; dort ist Zonos Comment Reader bisher nicht veröffentlicht. Ein eigener Installer ersetzt diesen Chrome-Schritt nicht. <a href="https://developer.chrome.com/docs/extensions/how-to/distribute" target="_blank" rel="noreferrer">Offizielle Chrome-Verteilungsregeln</a>.</p></details>
+    <details><summary>Chrome findet keine Erweiterung.</summary><p>Das ZIP zuerst vollständig entpacken. Im Ordnerdialog anschließend den Unterordner „Erweiterung“ mit <span class="file">manifest.json</span> wählen. Falls du die Dateien verschoben hast, diese Anleitung aus dem neuen Ordner erneut öffnen.</p></details>
+    <details><summary>Auf YouTube fehlen die Vorleseknöpfe.</summary><p>Die Videoseite nach der Installation neu laden und bis zu den Kommentaren scrollen. Unterstützt sind normale Desktop-Videoseiten; Shorts und Livechat sind noch nicht enthalten.</p></details>
+    <details><summary>Der Download dauert oder WebGPU ist nicht verfügbar.</summary><p>Der erste Start lädt die Stimmen und das Sprachmodell. Spätere Starts verwenden den lokalen Cache. Für die Spracherzeugung braucht Chrome WebGPU: Chrome und Grafiktreiber aktualisieren sowie in den Chrome-Systemeinstellungen die Hardwarebeschleunigung aktivieren. Der Stimmen-Tab zeigt konkrete Fehler an.</p></details>
+    <details><summary>Wie installiere ich ein Update?</summary><p>Neue Version herunterladen, entpacken und die Windows-Einrichtung erneut starten. Bei manueller Installation den Inhalt des Ordners „Erweiterung“ in den bisherigen Erweiterungsordner kopieren. Danach auf <span class="file">chrome://extensions/</span> bei Zonos auf „Neu laden“ klicken und YouTube neu laden. Den Erweiterungsordner beizubehalten vermeidet einen unnötigen neuen Modell-Cache. Beim erstmaligen Wechsel von einer alten manuellen Installation zum Windows-Helfer den alten Chrome-Eintrag entfernen, damit nicht zwei Versionen gleichzeitig laufen. Dabei kann ein erneuter Modelldownload nötig sein.</p></details>
+  </section>
+  <footer><span>Diese Anleitung funktioniert lokal und lädt keine externen Inhalte.</span><a href="https://github.com/Lexoniarus/zonos-comment-reader" target="_blank" rel="noreferrer">Quellcode, Updates und Hilfe ↗</a></footer>
+</main>
+<script>
+  function extensionFolder(pageUrl) {
+    const url = new URL('./Erweiterung/', pageUrl);
+    if (url.protocol !== 'file:') return 'Erweiterung';
+    let path;
+    try { path = decodeURIComponent(url.pathname); } catch { path = url.pathname; }
+    path = path.replace(/\/$/, '');
+    if (url.hostname) return '\\\\' + url.hostname + path.replace(/\//g, '\\');
+    if (/^\/[A-Za-z]:\//.test(path)) return path.slice(1).replace(/\//g, '\\');
+    return path;
+  }
+  document.getElementById('extension-path').value = extensionFolder(location.href);
+  async function copyField(id) {
+    const input = document.getElementById(id);
+    const feedback = document.getElementById(id === 'extension-path' ? 'path-feedback' : 'address-feedback');
+    try {
+      if (!navigator.clipboard || !navigator.clipboard.writeText) throw new Error('Clipboard unavailable');
+      await navigator.clipboard.writeText(input.value);
+      feedback.textContent = id === 'extension-path' ? 'Ordnerpfad kopiert. Im Chrome-Ordnerdialog einfügen.' : 'Adresse kopiert. In Chrome einfügen und die Eingabetaste drücken.';
+    } catch {
+      input.focus(); input.select();
+      let copied = false;
+      try { copied = Boolean(document.execCommand && document.execCommand('copy')); } catch {}
+      feedback.textContent = copied ? 'Kopiert. Jetzt in Chrome einfügen.' : 'Der Text ist markiert. Mit Strg+C kopieren (auf dem Mac: ⌘C).';
+    }
+  }
+  document.querySelectorAll('[data-copy]').forEach(button => button.addEventListener('click', () => copyField(button.dataset.copy)));
+</script>
+</body>
+</html>

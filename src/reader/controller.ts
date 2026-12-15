@@ -64,6 +64,12 @@ export class ReaderController {
     if (this.disposed) return;
     const { command, sourceTabId, videoId } = message;
     if (command.type === 'play' || command.type === 'enqueue') {
+      const readable = command.comments.filter(comment => comment.videoId === videoId && splitText(comment.text).length > 0);
+      if (!readable.length) {
+        if (!this.state.current && !this.state.queue.length) this.state.status = this.initialized ? 'ready' : 'idle';
+        this.state.message = 'Dieser Kommentar enthält keinen vorlesbaren Text.';
+        this.publish(); return;
+      }
       if (command.type === 'play' || this.state.sourceTabId !== sourceTabId || this.state.videoId !== videoId) {
         this.cancel();
         if (this.state.sourceTabId !== sourceTabId || this.state.videoId !== videoId) {
@@ -72,7 +78,7 @@ export class ReaderController {
         this.state.sourceTabId = sourceTabId; this.state.videoId = videoId;
       }
       const seen = new Set([...(this.state.current ? [key(this.state.current)] : []), ...this.state.queue.map(key)]);
-      for (const comment of command.comments) {
+      for (const comment of readable) {
         if (comment.videoId !== videoId || !splitText(comment.text).length || seen.has(key(comment))) continue;
         seen.add(key(comment)); this.state.queue.push(comment);
       }

@@ -1,6 +1,6 @@
 {
   "name": "zonos-comment-reader",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "type": "module",
   "description": "Read YouTube comments with six voices using ZONOS3-Mini locally in Chrome.",
@@ -19,6 +19,7 @@
   "devDependencies": {
     "@playwright/test": "1.66.0",
     "@types/chrome": "0.3.10",
+    "@types/jsdom": "30.0.0",
     "@types/node": "26.6.12",
     "fflate": "0.8.3",
     "jsdom": "31.3.0",

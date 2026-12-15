@@ -44,6 +44,15 @@ describe('reader lifecycle and queue', () => {
     await command({ type: 'enqueue', comments: [comment('a'), comment('a'), { ...comment('url'), text: 'https://example.com' }] });
     expect(controller.snapshot().queue.map(c => c.id)).toEqual(['a']);
   });
+  it.each(['playing', 'paused'] as const)('keeps %s audio intact when a URL-only comment is selected', async status => {
+    audio.end = () => { audio.finished = false; };
+    await controller.activate(); await command({ type: 'play', comments: [comment('a')] });
+    await vi.advanceTimersByTimeAsync(1);
+    if (status === 'paused') await command({ type: 'pause' });
+    await command({ type: 'play', comments: [{ ...comment('url'), text: 'https://example.com' }] });
+    expect(controller.snapshot()).toMatchObject({ status, current: { id: 'a' }, message: 'Dieser Kommentar enthält keinen vorlesbaren Text.' });
+    expect(audio.paused).toBe(status === 'paused');
+  });
   it('does not let another source tab stop the active video', async () => {
     await command({ type: 'play', comments: [comment('a')] });
     await command({ type: 'stop' }, 2); expect(controller.snapshot().queue).toHaveLength(1);
