@@ -1,0 +1,18 @@
+Zonos Comment Reader v0.1.0
+
+1. Dieses ZIP vollständig entpacken.
+2. In Chrome chrome://extensions öffnen und Entwicklermodus einschalten.
+3. "Entpackte Erweiterung laden" wählen und diesen Ordner mit manifest.json öffnen.
+4. YouTube neu laden, ein normales Video öffnen und zu den Kommentaren scrollen.
+5. Bei einem Kommentar "Vorlesen" wählen. Im Stimmen-Tab einmal "Stimmen starten"
+   anklicken und den ersten Modelldownload abwarten. Danach zurück zu YouTube.
+
+Der Stimmen-Tab muss geöffnet bleiben. Es ist kein Python-Backend nötig.
+Voraussetzung: aktueller Desktop-Chrome mit WebGPU und Hardwarebeschleunigung.
+
+Vorlesen startet einen Kommentar; + hängt ihn an. Die Steuerleiste über den
+Kommentaren bietet Start/Pause, Weiter, Stoppen, zehn geladene Kommentare und
+die Stimmenauswahl. Alle sechs Stimmen lesen auf Deutsch.
+
+Hilfe, Quellcode und Updates:
+https://github.com/Lexoniarus/zonos-comment-reader

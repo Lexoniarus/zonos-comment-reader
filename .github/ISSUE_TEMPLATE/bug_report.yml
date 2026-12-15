@@ -1,0 +1,22 @@
+name: Fehler melden
+description: Ein Problem mit Kommentaren, Stimmen oder Installation melden.
+body:
+  - type: textarea
+    attributes:
+      label: Was passiert?
+      description: Erwartetes Verhalten und Schritte zum Nachstellen. Bitte keine privaten Daten einfügen.
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Chrome-Version und Betriebssystem
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Erweiterungsversion
+      placeholder: v0.1.0
+  - type: textarea
+    attributes:
+      label: Fehlermeldung im Stimmen-Tab
+      description: Falls vorhanden. Ein freiwilliger öffentlicher Videolink oder Beispielkommentar kann helfen.

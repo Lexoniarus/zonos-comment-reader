@@ -1,0 +1,29 @@
+{
+  "name": "zonos-comment-reader",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Read YouTube comments with six voices using ZONOS3-Mini locally in Chrome.",
+  "license": "MIT",
+  "repository": "https://github.com/Lexoniarus/zonos-comment-reader",
+  "scripts": {
+    "build": "tsc --noEmit && vite build && node scripts/verify-build.mjs",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "test:real": "playwright test --config playwright.real.config.ts",
+    "check": "npm test && npm run build",
+    "engine:build": "node scripts/build-engine.mjs",
+    "package": "node scripts/package.mjs",
+    "icons": "node scripts/make-icons.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0",
+    "@types/chrome": "0.3.10",
+    "@types/node": "26.6.12",
+    "fflate": "0.8.3",
+    "jsdom": "31.3.0",
+    "typescript": "7.0.2",
+    "vite": "8.4.4",
+    "vitest": "5.1.2"
+  }
+}

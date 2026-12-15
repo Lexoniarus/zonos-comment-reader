@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="de"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Zonos Comment Reader · Stimmen</title><link rel="icon" href="/icon.svg"></head>
+<body><main>
+  <header><span class="mark" aria-hidden="true">z.</span><span>LOKAL IN DEINEM BROWSER</span></header>
+  <h1>Sechs Stimmen.<br>Deine Kommentare.</h1>
+  <p class="intro">Lass diesen Tab geöffnet. Auswählen und vorlesen kannst du direkt auf YouTube.</p>
+  <section class="card" aria-label="Stimmensteuerung">
+    <div class="status-row"><span id="status-dot"></span><strong id="status" role="status" aria-live="polite">Bereit zum Starten</strong></div>
+    <progress id="progress" max="1" value="0" hidden></progress>
+    <p id="detail">Beim ersten Start lädt Zonos die Modelldaten. Deine Kommentare bleiben auf diesem Gerät.</p>
+    <button id="activate" type="button">Stimmen starten</button>
+    <div id="transport" hidden><button id="pause" type="button">Pause</button><button id="next" type="button">Weiter</button><button id="stop" type="button">Stoppen</button></div>
+    <p id="current"></p><p id="queue"></p>
+  </section>
+  <div class="voices" id="voices" aria-label="Enthaltene Stimmen"></div>
+  <footer>ZONOS3-Mini · WebGPU · v0.1.0 <a href="https://github.com/Lexoniarus/zonos-comment-reader" target="_blank" rel="noreferrer">Quellcode & Hilfe ↗</a></footer>
+</main><script type="module" src="/src/engine/main.ts"></script></body></html>

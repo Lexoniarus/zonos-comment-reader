@@ -1,0 +1,18 @@
+{
+  "repository": "Lexoniarus/ZONOS3-Mini",
+  "commit": "a50e14117d99181ba7f28047b451ba03ba1a09a9",
+  "modelsRevision": "2921b8821772b0bd10a04456863d21abf9d2f283",
+  "buildScriptSHA256": "1919fff220b8f2d822571cad035e72a0c5ba95e9cd0e8197ea36278e2ff89c85",
+  "buildTool": "vite@8.4.4",
+  "changes": [
+    "Per-instance engine lifecycle and fatal / streamed request error propagation",
+    "Six selected voice presets",
+    "Cache all pinned model assets including metadata and optional 404s",
+    "Standard speech decoder only"
+  ],
+  "files": {
+    "codec-worker.js": "20f39823214985fd9707891e75a0e47b8c1bd35dcff1598c282f468178493de6",
+    "engine.js": "f3216533a8764afc2ba0edade966484e19ff2445b260e161260f8ee307ac0443",
+    "worker.js": "26c28bbe0675f79ed05faaf593be2a4c987f7d30a817aa57d09565a90bd2aacf"
+  }
+}
