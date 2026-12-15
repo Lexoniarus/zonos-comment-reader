@@ -4,7 +4,12 @@ import { commentText, extractComments, videoIdFromUrl } from '../../src/content/
 
 const url = 'https://www.youtube.com/watch?v=video123';
 
-function renderer(text: string, author = '@Alice', id = 'comment1', tag = 'ytd-comment-view-model'): HTMLElement {
+function renderer(
+  text: string,
+  author = '@Alice',
+  id = 'comment1',
+  tag = 'ytd-comment-view-model',
+): HTMLElement {
   const node = document.createElement(tag);
   const who = document.createElement('a');
   who.id = 'author-text';
@@ -25,19 +30,36 @@ function renderer(text: string, author = '@Alice', id = 'comment1', tag = 'ytd-c
   return node;
 }
 
-beforeEach(() => { document.body.replaceChildren(); });
+beforeEach(() => {
+  document.body.replaceChildren();
+});
 
 describe('YouTube comment extraction', () => {
   it('limits extraction to normal HTTPS YouTube watch pages', () => {
     expect(videoIdFromUrl(url)).toBe('video123');
-    for (const value of ['https://www.youtube.com/shorts/video123', 'https://evil.example/watch?v=a', 'https://www.youtube.com/', 'not a URL']) expect(videoIdFromUrl(value)).toBeNull();
+    for (const value of [
+      'https://www.youtube.com/shorts/video123',
+      'https://evil.example/watch?v=a',
+      'https://www.youtube.com/',
+      'not a URL',
+    ])
+      expect(videoIdFromUrl(value)).toBeNull();
   });
 
   it('reads current and legacy renderers in displayed DOM order, without author/UI text', () => {
-    document.body.append(renderer('Erster Text', '@Alice', 'one'), renderer('Antworttext', '@Bob', 'two', 'ytd-comment-renderer'));
+    document.body.append(
+      renderer('Erster Text', '@Alice', 'one'),
+      renderer('Antworttext', '@Bob', 'two', 'ytd-comment-renderer'),
+    );
     const result = extractComments(document, url).map((entry) => entry.comment);
     expect(result).toEqual([
-      { id: 'one', videoId: 'video123', authorKey: '/@alice', author: '@Alice', text: 'Erster Text' },
+      {
+        id: 'one',
+        videoId: 'video123',
+        authorKey: '/@alice',
+        author: '@Alice',
+        text: 'Erster Text',
+      },
       { id: 'two', videoId: 'video123', authorKey: '/@bob', author: '@Bob', text: 'Antworttext' },
     ]);
   });
@@ -55,9 +77,14 @@ describe('YouTube comment extraction', () => {
     fragment.textContent = ' darf nicht vorgelesen werden';
     visible.querySelector('#content-text')!.append(fragment);
     document.body.append(hidden, collapsed, visible);
-    expect(extractComments(document, url).map((entry) => entry.comment.text)).toEqual(['Sichtbarer Text']);
+    expect(extractComments(document, url).map((entry) => entry.comment.text)).toEqual([
+      'Sichtbarer Text',
+    ]);
     hidden.hidden = false;
-    expect(extractComments(document, url).map((entry) => entry.comment.id)).toEqual(['hidden', 'visible']);
+    expect(extractComments(document, url).map((entry) => entry.comment.id)).toEqual([
+      'hidden',
+      'visible',
+    ]);
   });
 
   it('does not duplicate modern renderers nested in a legacy wrapper or repeated permalinks', () => {

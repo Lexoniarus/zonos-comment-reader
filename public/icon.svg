@@ -1,1 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128"><rect width="128" height="128" rx="28" fill="#183029"/><path d="M35 42h51v9L49 85h38v10H33v-9l38-34H35z" fill="#cbe998"/><circle cx="99" cy="91" r="6" fill="#cbe998"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <title>Zonos Comment Reader</title>
+  <rect width="128" height="128" rx="28" fill="#183029" />
+  <path d="M35 42h51v9L49 85h38v10H33v-9l38-34H35z" fill="#cbe998" />
+  <circle cx="99" cy="91" r="6" fill="#cbe998" />
+</svg>

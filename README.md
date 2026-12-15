@@ -159,6 +159,7 @@ mitgelieferten Herkunftsdatei. Abhängigkeiten sind in Lockfiles festgehalten.
 npm test
 npx playwright install chromium
 npm run build
+npm run package
 npm run test:e2e
 ```
 
@@ -181,8 +182,8 @@ geöffneten Browserinstanzen.
 
 Die Softwareprüfungen ersetzen keine persönliche Hörabnahme aller Stimmen.
 
-Der erneute unabhängige Code-Review und die dabei behobenen Fehler sind in
-[REVIEW-v0.1.1.md](docs/REVIEW-v0.1.1.md) dokumentiert.
+Das gezielte Architektur-Refactoring mit erneutem unabhängigem Review ist in
+[REVIEW-v0.1.2.md](docs/REVIEW-v0.1.2.md) dokumentiert.
 
 ## Aufbau und Entwicklung
 
@@ -193,8 +194,24 @@ Der erneute unabhängige Code-Review und die dabei behobenen Fehler sind in
 - Pro Kommentar wird ein zusammenhängender Stream abgespielt; höchstens der
   nächste Kommentar wird vorab erzeugt. Abgebrochene Ergebnisse werden verworfen.
 
-Implementiert mit getrennten Zuständigkeiten für Engine/Audio und YouTube/UI,
-anschließend integriert und unabhängig auf Lebenszyklusfehler geprüft.
+Die Einstiegsmodule starten jeweils eine kleine Application-Klasse. Diese besitzt
+Zustand und Lebenszyklus; View-Klassen verwalten DOM und Ereignisbehandlung.
+Textaufbereitung, Extraktion und Validierung bleiben reine Funktionen. Es gibt
+keine zusätzliche Laufzeitbibliothek, Klassenhierarchie oder DI-Infrastruktur.
+
+Engine-/Modellrevision und die sechs Stimmen stehen gemeinsam in
+`config/zonos.json`. Der Engine-Build und die Erweiterung verwenden diese Datei.
+Änderungen daran erfordern einen neuen Engine-Build, bevor paketiert werden kann.
+
+Englische Bezeichner, TypeScript im Strict-Modus und Biome gelten für den eigenen
+Code. PEP 8 betrifft Python; dieses Projekt enthält keinen eigenen Python-Code.
+Der unveränderte Fremdcode unter `vendor/` wird über Herkunft und Prüfsummen
+kontrolliert.
+
+```sh
+npm run format     # Formatieren und sichere Lint-Korrekturen
+npm run check      # Lint/Format, Tests, vollständige Typprüfung und Build
+```
 
 ## Lizenz
 

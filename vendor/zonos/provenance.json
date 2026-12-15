@@ -2,7 +2,8 @@
   "repository": "Lexoniarus/ZONOS3-Mini",
   "commit": "a50e14117d99181ba7f28047b451ba03ba1a09a9",
   "modelsRevision": "2921b8821772b0bd10a04456863d21abf9d2f283",
-  "buildScriptSHA256": "1919fff220b8f2d822571cad035e72a0c5ba95e9cd0e8197ea36278e2ff89c85",
+  "configurationSHA256": "49ff317601c979a612935316bd7a5968cdc4eb3b2624a137846ae9c6d17b8473",
+  "buildScriptSHA256": "9250775b1d84fd93ecbcf3806229476fd891b80cb204f679c2194b25247badfc",
   "buildTool": "vite@8.4.4",
   "changes": [
     "Per-instance engine lifecycle and fatal / streamed request error propagation",

@@ -31,9 +31,12 @@ export class StreamingAudioOutput implements AudioOutput {
       const safety = context.createWaveShaper();
       const curve = new Float32Array(65537);
       for (let i = 0; i < curve.length; i++) {
-        const value = 2 * i / (curve.length - 1) - 1;
+        const value = (2 * i) / (curve.length - 1) - 1;
         const magnitude = Math.abs(value);
-        curve[i] = magnitude <= 0.8 ? value : Math.sign(value) * (0.8 + 0.09 * Math.tanh((magnitude - 0.8) / 0.09));
+        curve[i] =
+          magnitude <= 0.8
+            ? value
+            : Math.sign(value) * (0.8 + 0.09 * Math.tanh((magnitude - 0.8) / 0.09));
       }
       safety.curve = curve;
       this.input.connect(compressor);
@@ -59,7 +62,8 @@ export class StreamingAudioOutput implements AudioOutput {
 
   push(pcm: Float32Array): void {
     if (!pcm.length) return;
-    if (!this.context || this.ended) throw new Error('Die Audiowiedergabe wurde noch nicht gestartet.');
+    if (!this.context || this.ended)
+      throw new Error('Die Audiowiedergabe wurde noch nicht gestartet.');
     this.pending.push(pcm);
     this.pendingSamples += pcm.length;
     if (this.started || this.pendingSamples >= this.sampleRate * 0.12) this.flush();
@@ -75,7 +79,10 @@ export class StreamingAudioOutput implements AudioOutput {
       source.connect(this.input);
       const start = Math.max(this.next, this.context.currentTime + 0.02);
       this.sources.add(source);
-      source.onended = () => { this.sources.delete(source); source.disconnect(); };
+      source.onended = () => {
+        this.sources.delete(source);
+        source.disconnect();
+      };
       source.start(start);
       this.next = start + pcm.length / this.sampleRate;
     }
@@ -84,17 +91,31 @@ export class StreamingAudioOutput implements AudioOutput {
     this.pendingSamples = 0;
   }
 
-  end(): void { this.flush(); this.ended = true; }
-  get finished(): boolean {
-    return this.ended && (!this.context || this.context.currentTime >= this.next + (this.started ? 0.006 : 0));
+  end(): void {
+    this.flush();
+    this.ended = true;
   }
-  async pause(): Promise<void> { if (this.context?.state === 'running') await this.context.suspend(); }
-  async resume(): Promise<void> { await this.unlock(); }
+  get finished(): boolean {
+    return (
+      this.ended &&
+      (!this.context || this.context.currentTime >= this.next + (this.started ? 0.006 : 0))
+    );
+  }
+  async pause(): Promise<void> {
+    if (this.context?.state === 'running') await this.context.suspend();
+  }
+  async resume(): Promise<void> {
+    await this.unlock();
+  }
 
   stop(): void {
     for (const source of this.sources) {
       source.onended = null;
-      try { source.stop(); } catch { /* already stopped */ }
+      try {
+        source.stop();
+      } catch {
+        /* already stopped */
+      }
       source.disconnect();
     }
     this.sources.clear();
