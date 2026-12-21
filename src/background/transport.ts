@@ -1,6 +1,6 @@
 import { type EngineCommandMessage, isReaderReply, type ReaderReply } from '../shared/contracts';
 
-export async function deliverEngineCommand(
+export async function sendEngineMessage(
   tabs: Pick<typeof chrome.tabs, 'sendMessage'>,
   tabId: number,
   message: EngineCommandMessage | { type: 'engine:get-state' },

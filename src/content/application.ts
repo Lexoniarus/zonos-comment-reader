@@ -5,7 +5,7 @@ import {
   isReaderState,
   type ReaderCommand,
 } from '../shared/contracts';
-import { CONTENT_STYLES } from './styles';
+import contentStyles from './styles.css?inline';
 import { ToolbarView } from './toolbar-view';
 import {
   COMMENT_SELECTOR,
@@ -46,7 +46,7 @@ export class ContentApplication {
     });
     this.style = document.createElement('style');
     this.style.id = 'zcr-content-style';
-    this.style.textContent = CONTENT_STYLES;
+    this.style.textContent = contentStyles;
     (document.head ?? document.documentElement).append(this.style);
     this.observer = new MutationObserver(this.onMutations);
     this.observer.observe(document.documentElement, {

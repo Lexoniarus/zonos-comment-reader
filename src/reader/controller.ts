@@ -9,12 +9,12 @@ import type { AudioOutput, SpeechEngine } from '../shared/engine-api';
 import { VOICES } from '../shared/voices';
 import { splitText } from './text';
 
-interface Prepared {
+interface PreparedCommentAudio {
   key: string;
   voice: VoiceId;
   promise: Promise<Float32Array[]>;
 }
-const key = (c: CommentItem) => `${c.videoId}:${c.id}`;
+const commentKey = (comment: CommentItem) => `${comment.videoId}:${comment.id}`;
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 export class ReaderController {
@@ -23,7 +23,7 @@ export class ReaderController {
   private nextVoice = 0;
   private epoch = 0;
   private abort = new AbortController();
-  private prepared: Prepared | null = null;
+  private prepared: PreparedCommentAudio | null = null;
   private initPromise: Promise<void> | null = null;
   private initialized = false;
   private activated = false;
@@ -62,7 +62,7 @@ export class ReaderController {
     }
   }
 
-  async initialize(): Promise<void> {
+  private async initialize(): Promise<void> {
     if (this.initialized) return;
     this.initPromise ??= (async () => {
       this.state.status = 'loading';
@@ -99,13 +99,13 @@ export class ReaderController {
       }
       if (command.type === 'play') this.cancel();
       const seen = new Set([
-        ...(this.state.current ? [key(this.state.current)] : []),
-        ...this.state.queue.map(key),
+        ...(this.state.current ? [commentKey(this.state.current)] : []),
+        ...this.state.queue.map(commentKey),
       ]);
       for (const comment of readable) {
-        if (!splitText(comment.text).length || seen.has(key(comment))) continue;
-        seen.add(key(comment));
-        this.state.queue.push(comment);
+        if (!splitText(comment.text).length || seen.has(commentKey(comment))) continue;
+        seen.add(commentKey(comment));
+        this.state.queue.push({ ...comment });
       }
       if (!this.activated) {
         this.state.status = 'needs-activation';
@@ -160,7 +160,7 @@ export class ReaderController {
     this.publish();
   }
 
-  private voice(comment: CommentItem): VoiceId {
+  private getOrAssignVoice(comment: CommentItem): VoiceId {
     if (this.state.voiceMode !== 'varied') return this.state.voiceMode;
     let voice = this.authors.get(comment.authorKey);
     if (!voice) {
@@ -212,7 +212,7 @@ export class ReaderController {
       if (runEpoch !== this.epoch || this.disposed) return;
       const comment = this.state.queue.shift();
       if (!comment) return;
-      const voice = this.voice(comment);
+      const voice = this.getOrAssignVoice(comment);
       const signal = this.abort.signal;
       this.state.current = comment;
       this.state.currentVoice = voice;
@@ -222,7 +222,7 @@ export class ReaderController {
       this.audio.begin();
       const prepared = this.prepared;
       this.prepared = null;
-      if (prepared && prepared.key === key(comment) && prepared.voice === voice) {
+      if (prepared && prepared.key === commentKey(comment) && prepared.voice === voice) {
         const chunks = await prepared.promise;
         if (runEpoch !== this.epoch || signal.aborted) return;
         for (const pcm of chunks) this.audio.push(pcm);
@@ -262,7 +262,7 @@ export class ReaderController {
   }
 
   private prefetch(comment: CommentItem, signal: AbortSignal): void {
-    const voice = this.voice(comment);
+    const voice = this.getOrAssignVoice(comment);
     const promise = (async () => {
       const chunks: Float32Array[] = [];
       for (const text of splitText(comment.text)) {
@@ -273,7 +273,7 @@ export class ReaderController {
       }
       return chunks;
     })();
-    const prepared = { key: key(comment), voice, promise };
+    const prepared = { key: commentKey(comment), voice, promise };
     this.prepared = prepared;
     void promise.catch(() => {
       if (this.prepared === prepared) this.prepared = null;

@@ -10,7 +10,7 @@ import {
 } from '../shared/contracts';
 import { SerialExecutor } from '../shared/serial-executor';
 import { isBackgroundMessage, parseReaderCommand } from './messages';
-import { deliverEngineCommand } from './transport';
+import { sendEngineMessage } from './transport';
 
 const PENDING = 'pendingCommands';
 const ENGINE_TAB = 'engineTabId';
@@ -163,7 +163,7 @@ export class BackgroundApplication {
     if (tab.status === 'loading') return tab;
     // Chrome can hide even our own page URL without the broad tabs permission.
     // Ask the page itself instead of treating a missing URL as a missing engine.
-    const reply = await deliverEngineCommand(this.api.tabs, saved[ENGINE_TAB], {
+    const reply = await sendEngineMessage(this.api.tabs, saved[ENGINE_TAB], {
       type: 'engine:get-state',
     });
     return reply?.instanceId && reply.state ? tab : null;
@@ -210,7 +210,7 @@ export class BackgroundApplication {
     for (let index = 0; index < queued.length; index++) {
       let reply: Extract<ReaderReply, { ok: true }> | null;
       try {
-        reply = await deliverEngineCommand(this.api.tabs, tabId, queued[index]);
+        reply = await sendEngineMessage(this.api.tabs, tabId, queued[index]);
       } catch (error) {
         // A rejected command is consumed; a missing receiver leaves it queued.
         await this.api.storage.session.set({ [PENDING]: queued.slice(index + 1) });
@@ -233,7 +233,7 @@ export class BackgroundApplication {
   private async refreshEngine(): Promise<void> {
     const tab = await this.getEngineTab();
     if (tab?.id == null) return;
-    const reply = await deliverEngineCommand(this.api.tabs, tab.id, { type: 'engine:get-state' });
+    const reply = await sendEngineMessage(this.api.tabs, tab.id, { type: 'engine:get-state' });
     if (!reply) return;
     await this.acceptSnapshot(tab.id, reply);
     await this.flushPending(tab.id);
