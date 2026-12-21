@@ -181,6 +181,18 @@ Stimmen plus Offline-Neustart:
 npm run test:real
 ```
 
+Die gemeinsame Warteschlange lässt sich mit der echten Engine gezielt prüfen:
+
+```sh
+npm run test:real -- --grep "real WebGPU: shared queue"
+```
+
+Dieser Test startet die Engine vor den Videos, hängt Kommentare aus mehreren
+Videos/Tabs an, navigiert und schließt den ursprünglichen Quelltab und prüft
+anschließend die echte Audioausgabe in Reihenfolge. Ein Offline-Neustart aus dem
+Modell-Cache gehört ebenfalls dazu. Ergebnisse des ausgeführten Tests für v0.1.3:
+[Echte Engine und gemeinsame Warteschlange](docs/REAL-ENGINE-QUEUE-v0.1.3.md).
+
 Optional: `ZCR_CHROMIUM_PATH` für einen vorhandenen Chromium-Build,
 `ZCR_REAL_PROFILE` für den isolierten Modell-Testcache und `ZCR_EVIDENCE_DIR`
 für Messdateien/Screenshots. Die Tests schließen nur die von ihnen selbst

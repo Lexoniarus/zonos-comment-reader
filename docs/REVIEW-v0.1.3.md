@@ -65,9 +65,11 @@ Der Reviewer prüfte beide Korrekturen und die vereinfachte Metadatenprüfung er
   Wiedergabestatus sind als Screenshots geprüft. Die YouTube-Testseiten sind
   lokale Fixtures im isolierten Browserprofil; keine Anwendungsserver erforderlich.
 
-Die Zonos-Runtime und Modellrevision sind unverändert. Echte GPU-Spracherzeugung
-wurde für diese Ablaufänderung nicht erneut ausgeführt. Die Prüfungen ersetzen
-keine persönliche Hörabnahme und garantieren nicht jede GPU-/Chrome-Kombination.
+Die Zonos-Runtime und Modellrevision sind unverändert. Nach der Veröffentlichung
+wurde die gemeinsame Warteschlange zusätzlich mit echter GPU-Spracherzeugung
+geprüft: [Messung mit der echten Engine](REAL-ENGINE-QUEUE-v0.1.3.md).
+Die Prüfungen ersetzen keine persönliche Hörabnahme und garantieren nicht jede
+GPU-/Chrome-Kombination.
 
 ## Update
 
