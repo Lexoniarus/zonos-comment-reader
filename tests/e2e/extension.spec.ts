@@ -76,6 +76,15 @@ test('real extension content → background → engine, playback and navigation'
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await expect(page.getByRole('region', { name: 'Zonos Kommentar-Vorleser' })).toBeVisible();
+  const toolbar = page.getByRole('region', { name: 'Zonos Kommentar-Vorleser' });
+  await expect(toolbar).toHaveCSS('background-color', 'rgb(247, 248, 250)');
+  await page.evaluate(() => {
+    document.documentElement.setAttribute('dark', '');
+  });
+  await expect(toolbar).toHaveCSS('background-color', 'rgb(34, 36, 41)');
+  await page.evaluate(() => {
+    document.documentElement.removeAttribute('dark');
+  });
   await expect(
     page.getByRole('button', { name: 'Kommentar von @person0 vorlesen', exact: true }),
   ).toHaveCount(2);
@@ -97,6 +106,7 @@ test('real extension content → background → engine, playback and navigation'
   await engine.getByRole('button', { name: 'Stimmen starten' }).click();
   await expect(page.locator('.zcr-current')).toContainText('@person0');
   await expect(page.locator('.zcr-current')).toContainText('Liesel');
+  await expect(page.locator('.zcr-setup')).toBeHidden();
   await page.getByRole('button', { name: 'Pause', exact: true }).click();
   await expect(page.locator('.zcr-status')).toContainText('Pausiert');
   await page.getByRole('button', { name: 'Start', exact: true }).click();

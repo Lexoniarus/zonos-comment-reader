@@ -203,6 +203,8 @@ Die Softwareprüfungen ersetzen keine persönliche Hörabnahme aller Stimmen.
 Das gezielte Architektur-Refactoring mit erneutem unabhängigem Review ist in
 [REVIEW-v0.1.2.md](docs/REVIEW-v0.1.2.md) dokumentiert. Die gemeinsame Warteschlange
 und die behobenen Nachladeprobleme beschreibt [REVIEW-v0.1.3.md](docs/REVIEW-v0.1.3.md).
+Die vier gezielten Nacharbeiten an Kapselung, Benennung, GPU-Testhilfen und CSS
+sind in [REVIEW-v0.1.4.md](docs/REVIEW-v0.1.4.md) dokumentiert.
 
 ## Aufbau und Entwicklung
 

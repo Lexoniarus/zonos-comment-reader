@@ -64,6 +64,25 @@ describe('reader lifecycle and queue', () => {
     await controller.dispose();
     vi.useRealTimers();
   });
+  it.each(['play', 'enqueue'] as const)(
+    'owns comments accepted through %s independently of caller objects',
+    async (type) => {
+      const input = comment('original');
+      const expected = { ...input };
+      await command({ type, comments: [input] });
+      const revision = controller.snapshot().revision;
+      input.id = 'changed';
+      input.authorKey = 'another-author';
+      input.text = 'Extern nachträglich geändert.';
+      const snapshot = controller.snapshot();
+      expect(snapshot.queue).toEqual([expected]);
+      expect(snapshot.revision).toBe(revision);
+      snapshot.queue[0].text = 'Changed snapshot';
+      await controller.activate();
+      await vi.advanceTimersByTimeAsync(10);
+      expect(engine.calls[0].text).toBe(expected.text);
+    },
+  );
   it('appends comments from another video without replacing the existing queue', async () => {
     await command({ type: 'enqueue', comments: [comment('a')] });
     await command({ type: 'enqueue', comments: [comment('a', 'other', 'video2')] });
