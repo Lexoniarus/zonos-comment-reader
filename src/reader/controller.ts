@@ -1,7 +1,7 @@
 import {
   type CommentItem,
-  type EngineCommandMessage,
   initialState,
+  type ReaderCommand,
   type ReaderState,
   type VoiceId,
 } from '../shared/contracts';
@@ -86,13 +86,10 @@ export class ReaderController {
     return this.initPromise;
   }
 
-  async command(message: EngineCommandMessage): Promise<void> {
+  async command(command: ReaderCommand): Promise<void> {
     if (this.disposed) return;
-    const { command, sourceTabId, videoId } = message;
     if (command.type === 'play' || command.type === 'enqueue') {
-      const readable = command.comments.filter(
-        (comment) => comment.videoId === videoId && splitText(comment.text).length > 0,
-      );
+      const readable = command.comments.filter((comment) => splitText(comment.text).length > 0);
       if (!readable.length) {
         if (!this.state.current && !this.state.queue.length)
           this.state.status = this.initialized ? 'ready' : 'idle';
@@ -100,30 +97,13 @@ export class ReaderController {
         this.publish();
         return;
       }
-      if (
-        command.type === 'play' ||
-        this.state.sourceTabId !== sourceTabId ||
-        this.state.videoId !== videoId
-      ) {
-        this.cancel();
-        if (this.state.sourceTabId !== sourceTabId || this.state.videoId !== videoId) {
-          this.authors.clear();
-          this.nextVoice = 0;
-        }
-        this.state.sourceTabId = sourceTabId;
-        this.state.videoId = videoId;
-      }
+      if (command.type === 'play') this.cancel();
       const seen = new Set([
         ...(this.state.current ? [key(this.state.current)] : []),
         ...this.state.queue.map(key),
       ]);
       for (const comment of readable) {
-        if (
-          comment.videoId !== videoId ||
-          !splitText(comment.text).length ||
-          seen.has(key(comment))
-        )
-          continue;
+        if (!splitText(comment.text).length || seen.has(key(comment))) continue;
         seen.add(key(comment));
         this.state.queue.push(comment);
       }
@@ -144,7 +124,6 @@ export class ReaderController {
       this.publish();
       return;
     }
-    if (this.state.sourceTabId !== sourceTabId || this.state.videoId !== videoId) return;
     switch (command.type) {
       case 'stop':
         this.cancel();

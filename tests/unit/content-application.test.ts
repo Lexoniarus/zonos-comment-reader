@@ -41,6 +41,35 @@ function setup() {
 }
 
 describe('content application lifecycle', () => {
+  it('refreshes missed playback state when returning to the tab, without losing a newer broadcast', async () => {
+    const { app, listeners, sendMessage } = setup();
+    app.start();
+    await vi.advanceTimersByTimeAsync(250);
+    let resolve!: (value: unknown) => void;
+    sendMessage.mockImplementationOnce(
+      () =>
+        new Promise((done) => {
+          resolve = done;
+        }),
+    );
+    window.dispatchEvent(new Event('focus'));
+    for (const listener of listeners)
+      listener({
+        type: 'reader:state',
+        state: { ...initialState(), revision: 2, status: 'paused', message: 'Pausiert' },
+      });
+    resolve({ ok: true, state: initialState() });
+    await Promise.resolve();
+    expect(document.querySelector('.zcr-status')?.textContent).toContain('Pausiert');
+    sendMessage.mockResolvedValue({
+      ok: true,
+      state: { ...initialState(), revision: 3, status: 'ready', message: 'Stimmen bereit.' },
+    });
+    window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
+    await Promise.resolve();
+    expect(document.querySelector('.zcr-status')?.textContent).toContain('Stimmen bereit.');
+    app.dispose();
+  });
   it('starts once, removes controls and callbacks, and restarts without duplicates', async () => {
     const { app, listeners, sendMessage } = setup();
     app.start();

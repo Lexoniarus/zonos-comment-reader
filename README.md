@@ -19,7 +19,7 @@ und das ZIP vollständig entpacken.
    (Strg+V). Die Anleitung zeigt den Pfad ebenfalls an.
 3. Die Erweiterung öffnet ihre Ersteinrichtung. **Stimmen starten** wählen,
    den ersten Download von ungefähr 1 GB abwarten und dann **Zu YouTube** wählen.
-   Bereits offene YouTube-Seiten einmal neu laden.
+   Bereits offene YouTube-Seiten werden automatisch eingerichtet.
 
 Danach findest du **Vorlesen** direkt unter den YouTube-Kommentaren. Der
 Stimmen-Tab bleibt geöffnet; du musst für weitere Kommentare nicht dorthin wechseln.
@@ -40,8 +40,10 @@ der Erweiterung nicht erforderlich.
 ### Aktualisieren
 
 Unter Windows den Helfer aus dem neuen ZIP erneut ausführen, anschließend in
-`chrome://extensions` bei **Zonos Comment Reader** auf **Neu laden ↻** klicken
-und YouTube neu laden. Die Dateien werden im gleichen Ordner aktualisiert.
+`chrome://extensions` bei **Zonos Comment Reader** auf **Neu laden ↻** klicken.
+Die Dateien werden im gleichen Ordner aktualisiert. Einen noch offenen alten
+Stimmen-Tab schließen und Zonos über das Erweiterungssymbol wieder öffnen.
+Bereits offene YouTube-Seiten werden automatisch eingerichtet.
 Bei manueller Installation den Inhalt von `Erweiterung` in den bisherigen
 Erweiterungsordner kopieren und dort ebenfalls **Neu laden ↻** wählen.
 
@@ -50,7 +52,7 @@ einen separaten Modell-Cache bekommt. Wer zuvor v0.1.0 an einem anderen Ort
 installiert hat, kann diesen Ort manuell beibehalten; der erstmalige Wechsel
 zum Windows-Helfer verwendet einen neuen Erweiterungspfad und kann einen erneuten
 Modelldownload erfordern. In diesem Fall den alten Zonos-Eintrag in Chrome
-entfernen, bevor der neue Ordner geladen wird, und danach YouTube neu laden.
+entfernen, bevor der neue Ordner geladen wird.
 Es soll immer nur eine Version der Erweiterung aktiviert sein.
 
 ### Warum bleibt der Entwicklermodus nötig?
@@ -64,14 +66,15 @@ Siehe [Chrome-Verteilungsregeln](https://developer.chrome.com/docs/extensions/ho
 ## Bedienung
 
 - **Vorlesen** startet einen Kommentar und ersetzt die bisherige Warteschlange.
-- **+** fügt einen Kommentar einmalig hinzu. Bei bereiter Engine beginnt eine
-  ruhende Warteschlange automatisch.
+- **+** hängt einen Kommentar an die gemeinsame Warteschlange an, auch aus
+  anderen Videos oder Tabs. Bei bereiter Engine beginnt eine ruhende Warteschlange
+  automatisch. Derselbe Kommentar wird innerhalb der laufenden Queue einmal aufgenommen.
 - **10 geladene Kommentare** startet bis zu zehn bereits geladene, sichtbare
   Kommentare in ihrer angezeigten Reihenfolge. Aufgeklappte Antworten zählen mit.
 - **Start / Pause**, **Weiter** und **Stoppen** steuern die Wiedergabe. Solange
   die Stimmen noch nicht eingerichtet sind, führt **Einrichten** zum Stimmen-Tab.
 - **Sechs im Wechsel** verteilt Stimmen pro Autor. Wiederkehrende Autoren
-  behalten ihre Stimme innerhalb des aktuellen Videos. Alternativ eine einzelne
+  behalten ihre Stimme während der Vorlesesitzung auch über Videos hinweg. Alternativ eine einzelne
   Stimme für alle Kommentare auswählen.
 - **Zonos-Tab öffnen** hilft bei Einrichtung oder Fehlern; das Symbol der
   Erweiterung öffnet ebenfalls den vorhandenen Stimmen-Tab.
@@ -83,10 +86,12 @@ entsprechend anders ausgesprochen werden.
 
 Autorennamen und Bedienungstexte werden nicht gesprochen. Ausgeschriebene
 Webadressen werden entfernt und Zeilenumbrüche vereinheitlicht. Zwischen
-Kommentaren liegt eine kurze Pause. Beim Video-Wechsel, Neuladen oder Schließen
-des aktiven YouTube-Tabs wird die Wiedergabe gestoppt. Tab-Wechsel allein
-unterbrechen sie nicht. Ein neuer Vorleseauftrag aus einem anderen YouTube-Tab
-übernimmt die Wiedergabe.
+Kommentaren liegt eine kurze Pause. Der Stimmen-Tab ist ein allgemeiner Vorleser:
+Du kannst ihn vor den Videos öffnen und einmal starten. Video- und Tab-Wechsel,
+das Neuladen oder Schließen einer YouTube-Seite unterbrechen übernommene Kommentare
+nicht. Pause, Weiter, Stoppen und Stimmenwahl wirken von allen YouTube-Videoseiten
+auf dieselbe Warteschlange. Nur **Vorlesen**, **10 geladene Kommentare** und
+**Stoppen** ersetzen beziehungsweise leeren sie ausdrücklich.
 
 ## Voraussetzungen und Grenzen
 
@@ -120,7 +125,8 @@ Beim Modelldownload erhält Hugging Face wie bei anderen Downloads die üblichen
 Verbindungsdaten, aber keine Kommentartexte. Details: [PRIVACY.md](PRIVACY.md).
 
 `storage` speichert den Stimmenmodus und den flüchtigen Sitzungszustand;
-`unlimitedStorage` unterstützt den großen lokalen Modell-Cache. Der Zugriff auf
+`unlimitedStorage` unterstützt den großen lokalen Modell-Cache. `scripting`
+richtet bereits offene YouTube-Seiten ohne manuelles Neuladen ein. Der Zugriff auf
 YouTube dient Kommentarerkennung und Bedienung. Die übrigen freigegebenen Hosts
 werden ausschließlich für den festgelegten Modelldownload einschließlich seiner
 Hugging-Face-CDN-Weiterleitungen verwendet. Die Erweiterung benötigt keine
@@ -183,13 +189,14 @@ geöffneten Browserinstanzen.
 Die Softwareprüfungen ersetzen keine persönliche Hörabnahme aller Stimmen.
 
 Das gezielte Architektur-Refactoring mit erneutem unabhängigem Review ist in
-[REVIEW-v0.1.2.md](docs/REVIEW-v0.1.2.md) dokumentiert.
+[REVIEW-v0.1.2.md](docs/REVIEW-v0.1.2.md) dokumentiert. Die gemeinsame Warteschlange
+und die behobenen Nachladeprobleme beschreibt [REVIEW-v0.1.3.md](docs/REVIEW-v0.1.3.md).
 
 ## Aufbau und Entwicklung
 
 - Content Script: geladene Kommentare erkennen und Bedienelemente ergänzen.
-- Service Worker: Nachrichten prüfen, einen Stimmen-Tab vermitteln und den
-  aktiven Quelltab verfolgen. Er besitzt keine laufende Audiowiedergabe.
+- Service Worker: Nachrichten prüfen, einen Stimmen-Tab vermitteln und bereits
+  offene YouTube-Seiten einrichten. Er besitzt keine laufende Audiowiedergabe.
 - Stimmen-Tab: Warteschlange, Autoren/Stimmen-Zuordnung, Engine und WebAudio.
 - Pro Kommentar wird ein zusammenhängender Stream abgespielt; höchstens der
   nächste Kommentar wird vorab erzeugt. Abgebrochene Ergebnisse werden verworfen.

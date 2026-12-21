@@ -11,6 +11,7 @@ interface PageStatus {
   supported: boolean;
   activating: boolean;
   error: string;
+  hasSource: boolean;
 }
 
 export class EnginePageView {
@@ -59,10 +60,18 @@ export class EnginePageView {
     }
     const ready = ['ready', 'playing', 'paused'].includes(state.status);
     const activate = this.getRequiredElement<HTMLButtonElement>('activate');
-    activate.hidden = ready || (!page.connected && Boolean(page.error));
+    activate.hidden = ready && page.connected;
     activate.disabled =
-      !page.connected || !page.supported || page.activating || state.status === 'loading';
-    activate.textContent = state.status === 'error' ? 'Erneut versuchen' : 'Stimmen starten';
+      (!page.connected && !page.error) ||
+      !page.supported ||
+      page.activating ||
+      state.status === 'loading';
+    activate.textContent =
+      !page.connected && page.error
+        ? 'Erneut verbinden'
+        : state.status === 'error'
+          ? 'Erneut versuchen'
+          : 'Stimmen starten';
     this.getRequiredElement('transport').hidden = !state.current;
     this.getRequiredElement('pause').textContent =
       state.status === 'paused' ? 'Fortsetzen' : 'Pause';
@@ -73,8 +82,9 @@ export class EnginePageView {
       ? `${state.queue.length} weitere Kommentare`
       : '';
     this.getRequiredElement('return-youtube').hidden = !ready;
-    this.getRequiredElement('return-youtube').textContent =
-      state.sourceTabId == null ? 'YouTube öffnen' : 'Zurück zu YouTube';
+    this.getRequiredElement('return-youtube').textContent = page.hasSource
+      ? 'Zurück zu YouTube'
+      : 'YouTube öffnen';
     this.getRequiredElement('setup-step-download').classList.toggle('complete', ready);
     for (const [id, current] of [
       ['setup-step-download', !ready],

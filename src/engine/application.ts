@@ -15,7 +15,7 @@ interface EngineEnvironment {
     typeof chrome.runtime,
     'sendMessage' | 'onMessage' | 'id' | 'getURL' | 'getManifest'
   >;
-  tabs: Pick<typeof chrome.tabs, 'update' | 'create'>;
+  tabs: Pick<typeof chrome.tabs, 'update' | 'create' | 'query'>;
   storage: Pick<chrome.storage.StorageArea, 'get'>;
   supported: boolean;
   instanceId: string;
@@ -30,6 +30,7 @@ export class EngineApplication {
   private error = '';
   private errorSource: 'startup' | 'publish' | 'operation' | null = null;
   private generation = 0;
+  private lastSourceTabId: number | null = null;
 
   constructor(private readonly environment: EngineEnvironment) {}
 
@@ -68,26 +69,31 @@ export class EngineApplication {
       if (generation !== this.generation || !this.controller) return;
       if (isVoiceMode(preferences.voiceMode)) {
         await this.controller.command({
-          type: 'engine:command',
-          command: { type: 'set-voice', mode: preferences.voiceMode },
-          sourceTabId: -1,
-          videoId: '',
+          type: 'set-voice',
+          mode: preferences.voiceMode,
         });
       }
       if (generation !== this.generation || !this.controller) return;
-      const ready: unknown = await this.environment.runtime.sendMessage({
-        type: 'engine:ready',
-        instanceId: this.environment.instanceId,
-      });
-      if (generation !== this.generation || !this.controller) return;
-      if (!isReaderReply(ready)) throw new Error('Stimmen-Tab konnte nicht verbunden werden.');
-      if (!ready.ok) throw new Error(ready.error);
-      this.connected = true;
-      this.render();
-      void this.publishState(this.controller.snapshot(), generation);
+      await this.connect(generation);
     } catch (error) {
       this.showError(error, generation, 'startup');
     }
+  }
+
+  private async connect(generation: number): Promise<void> {
+    const ready: unknown = await this.environment.runtime.sendMessage({
+      type: 'engine:ready',
+      instanceId: this.environment.instanceId,
+      state: this.controller?.snapshot(),
+    });
+    if (generation !== this.generation || !this.controller) return;
+    if (!isReaderReply(ready)) throw new Error('Stimmen-Tab konnte nicht verbunden werden.');
+    if (!ready.ok) throw new Error(ready.error);
+    this.connected = true;
+    this.error = '';
+    this.errorSource = null;
+    this.render();
+    void this.publishState(this.controller.snapshot(), generation);
   }
 
   async dispose(): Promise<void> {
@@ -111,6 +117,7 @@ export class EngineApplication {
         supported: this.environment.supported,
         activating: this.activating,
         error: this.error,
+        hasSource: this.lastSourceTabId !== null,
       });
   }
 
@@ -146,14 +153,17 @@ export class EngineApplication {
   }
 
   private async activate(): Promise<void> {
-    if (!this.controller || this.activating || !this.connected || !this.environment.supported)
-      return;
+    if (!this.controller || this.activating || !this.environment.supported) return;
     const generation = this.generation;
     this.activating = true;
     this.error = '';
     this.errorSource = null;
     this.render();
     try {
+      if (!this.connected) {
+        await this.connect(generation);
+        return;
+      }
       await this.controller.activate();
     } catch (error) {
       this.showError(error, generation);
@@ -167,7 +177,7 @@ export class EngineApplication {
 
   private async returnToYoutube(): Promise<void> {
     const generation = this.generation;
-    const sourceTabId = this.controller?.snapshot().sourceTabId;
+    const sourceTabId = this.lastSourceTabId;
     try {
       if (sourceTabId != null) {
         await this.environment.tabs.update(sourceTabId, { active: true });
@@ -177,6 +187,12 @@ export class EngineApplication {
       /* The source tab may have closed while setup was running. */
     }
     try {
+      const tabs = await this.environment.tabs.query({ url: 'https://www.youtube.com/*' });
+      const existing = tabs.find((tab) => tab.active) ?? tabs[0];
+      if (existing?.id != null) {
+        await this.environment.tabs.update(existing.id, { active: true });
+        return;
+      }
       await this.environment.tabs.create({ url: 'https://www.youtube.com/' });
     } catch (error) {
       this.showError(error, generation);
@@ -186,13 +202,10 @@ export class EngineApplication {
   private async transport(action: 'pause' | 'next' | 'stop'): Promise<void> {
     const generation = this.generation;
     const state = this.controller?.snapshot();
-    if (!state || state.sourceTabId == null || !state.videoId) return;
+    if (!state) return;
     try {
       await this.controller?.command({
-        type: 'engine:command',
-        command: { type: action === 'pause' && state.status === 'paused' ? 'resume' : action },
-        sourceTabId: state.sourceTabId,
-        videoId: state.videoId,
+        type: action === 'pause' && state.status === 'paused' ? 'resume' : action,
       });
     } catch (error) {
       this.showError(error, generation);
@@ -214,9 +227,17 @@ export class EngineApplication {
       !raw ||
       typeof raw !== 'object' ||
       !('type' in raw) ||
-      raw.type !== 'engine:command'
+      (raw.type !== 'engine:command' && raw.type !== 'engine:get-state')
     )
       return;
+    if (raw.type === 'engine:get-state') {
+      reply({
+        ok: true,
+        instanceId: this.environment.instanceId,
+        state: this.controller?.snapshot(),
+      });
+      return;
+    }
     const message = raw as EngineCommandMessage;
     if (
       !message.command ||
@@ -224,8 +245,14 @@ export class EngineApplication {
       !this.controller
     )
       return;
-    void this.controller.command(message).then(
-      () => reply({ ok: true }),
+    this.lastSourceTabId = message.sourceTabId;
+    void this.controller.command(message.command).then(
+      () =>
+        reply({
+          ok: true,
+          instanceId: this.environment.instanceId,
+          state: this.controller?.snapshot(),
+        }),
       (error) => reply({ ok: false, error: String(error) }),
     );
     return true;

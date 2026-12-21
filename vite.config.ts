@@ -37,7 +37,7 @@ function extension(): Plugin {
             description:
               'YouTube-Kommentare mit sechs Stimmen vorlesen. Zonos Mini läuft lokal im Browser.',
             minimum_chrome_version: '120',
-            permissions: ['storage', 'unlimitedStorage'],
+            permissions: ['storage', 'unlimitedStorage', 'scripting'],
             host_permissions: [
               'https://www.youtube.com/*',
               'https://huggingface.co/*',

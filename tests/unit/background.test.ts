@@ -26,9 +26,10 @@ function deferred() {
 
 function fixture() {
   const values: Record<string, unknown> = {};
-  const tabRecords = new Map<number, { id: number; url: string }>([
+  const tabRecords = new Map<number, { id: number; url?: string; status?: string }>([
     [1, { id: 1, url: 'https://www.youtube.com/watch?v=video1' }],
   ]);
+  const receivers = new Set<number>();
   const session = {
     get: vi.fn(async (keys: string | string[]) =>
       Object.fromEntries(
@@ -64,7 +65,12 @@ function fixture() {
       return tab;
     }),
     update: vi.fn(async () => ({})),
-    sendMessage: vi.fn(async (_id: number, _message: unknown): Promise<unknown> => ({ ok: true })),
+    sendMessage: vi.fn(async (id: number, _message: unknown): Promise<unknown> => {
+      if (!receivers.has(id)) throw new Error('No receiver');
+      return (_message as { type?: string }).type === 'engine:get-state'
+        ? { ok: true, instanceId: 'old', state: initialState() }
+        : { ok: true };
+    }),
   };
   const api = {
     runtime: {
@@ -76,6 +82,7 @@ function fixture() {
     tabs,
     storage: { session, local: { set: vi.fn(async () => {}) } },
     action: { onClicked },
+    scripting: { executeScript: vi.fn(async () => []) },
   } as unknown as typeof chrome;
   const app = new BackgroundApplication(api);
   const source = {
@@ -89,7 +96,8 @@ function fixture() {
     tab: { id: 7 },
   } as chrome.runtime.MessageSender;
   function registerEngine() {
-    Object.assign(values, { engineTabId: 7, engineReadyTab: 7, engineInstance: 'old' });
+    Object.assign(values, { engineTabId: 7, engineInstance: 'old' });
+    receivers.add(7);
     tabRecords.set(7, { id: 7, url: engine.url ?? '' });
   }
   return {
@@ -104,6 +112,8 @@ function fixture() {
     onMessage,
     onInstalled,
     onClicked,
+    api,
+    receivers,
   };
 }
 
@@ -111,10 +121,138 @@ const command: EngineCommandMessage = {
   type: 'engine:command',
   command: { type: 'pause' },
   sourceTabId: 1,
-  videoId: 'video1',
 };
 
 describe('background ownership and delivery', () => {
+  it('accepts a captured comment even if its source has navigated again or closed before handling', async () => {
+    const { app, source, tabRecords, registerEngine, values } = fixture();
+    registerEngine();
+    tabRecords.delete(1);
+    const comment = {
+      id: 'a',
+      videoId: 'video2',
+      authorKey: 'alice',
+      author: 'Alice',
+      text: 'Übernommener Kommentar',
+    };
+    expect(
+      await app.handleMessage(
+        { type: 'reader:command', command: { type: 'enqueue', comments: [comment] } },
+        source,
+      ),
+    ).toMatchObject({ ok: true });
+    expect(values.pendingCommands).toEqual([]);
+  });
+  it('recovers unsent commands when the engine is navigated away during delivery', async () => {
+    const { app, source, tabRecords, registerEngine, values, tabs, receivers } = fixture();
+    registerEngine();
+    app.start();
+    receivers.delete(7);
+    tabRecords.set(7, { id: 7, status: 'loading' });
+    await app.handleMessage({ type: 'reader:command', command: command.command }, source);
+    expect(values.pendingCommands).toEqual([command]);
+    tabRecords.set(7, { id: 7, url: 'https://www.youtube.com/', status: 'complete' });
+    tabs.onUpdated.emit(7, { status: 'complete' });
+    await app.whenIdle();
+    expect(values.engineTabId).toBe(8);
+    expect(values.pendingCommands).toEqual([command]);
+    app.dispose();
+  });
+  it('accepts a new video after SPA navigation when Chrome still reports the original sender URL', async () => {
+    const { app, source, tabRecords, registerEngine, tabs } = fixture();
+    registerEngine();
+    tabRecords.set(1, { id: 1, url: 'https://www.youtube.com/watch?v=video2' });
+    const comment = {
+      id: 'a',
+      videoId: 'video2',
+      authorKey: 'alice',
+      author: 'Alice',
+      text: 'Neues Video',
+    };
+    expect(
+      await app.handleMessage(
+        { type: 'reader:command', command: { type: 'enqueue', comments: [comment] } },
+        source,
+      ),
+    ).toMatchObject({ ok: true });
+    expect(tabs.sendMessage).toHaveBeenLastCalledWith(7, {
+      type: 'engine:command',
+      sourceTabId: 1,
+      command: { type: 'enqueue', comments: [comment] },
+    });
+  });
+  it('identifies an engine with a hidden Chrome tab URL through its own reply', async () => {
+    const { app, values, tabRecords, registerEngine, source, tabs } = fixture();
+    registerEngine();
+    tabRecords.set(7, { id: 7, status: 'complete' });
+    await app.handleMessage({ type: 'reader:command', command: command.command }, source);
+    expect(tabs.create).not.toHaveBeenCalled();
+    expect(values.pendingCommands).toEqual([]);
+    expect(tabs.sendMessage).toHaveBeenLastCalledWith(7, command);
+  });
+  it('keeps startup comments after their source navigates or closes, and drains them in order', async () => {
+    const { app, source, engine, tabs, values, receivers, tabRecords } = fixture();
+    app.start();
+    const first = {
+      id: 'same',
+      videoId: 'video1',
+      authorKey: 'alice',
+      author: 'Alice',
+      text: 'Erster Kommentar',
+    };
+    const second = { ...first, videoId: 'video2', text: 'Zweiter Kommentar' };
+    await app.handleMessage(
+      { type: 'reader:command', command: { type: 'enqueue', comments: [first] } },
+      source,
+    );
+    tabs.onUpdated.emit(1, { status: 'loading', url: 'https://www.youtube.com/watch?v=video2' });
+    tabRecords.set(1, { id: 1, url: 'https://www.youtube.com/watch?v=video2' });
+    await app.handleMessage(
+      { type: 'reader:command', command: { type: 'enqueue', comments: [second] } },
+      { ...source, url: 'https://www.youtube.com/watch?v=video2' },
+    );
+    tabRecords.delete(1);
+    tabs.onRemoved.emit(1);
+    await app.whenIdle();
+    expect(values.pendingCommands).toHaveLength(2);
+    receivers.add(8);
+    expect(
+      await app.handleMessage(
+        { type: 'engine:ready', instanceId: 'new', state: initialState() },
+        { ...engine, tab: { id: 8 } as chrome.tabs.Tab },
+      ),
+    ).toEqual({ ok: true });
+    expect(values.pendingCommands).toEqual([]);
+    const delivered = tabs.sendMessage.mock.calls.filter(
+      ([id, message]) => id === 8 && (message as { type: string }).type === 'engine:command',
+    );
+    expect(
+      delivered.slice(-2).map(([, message]) => (message as EngineCommandMessage).command),
+    ).toEqual([
+      { type: 'enqueue', comments: [first] },
+      { type: 'enqueue', comments: [second] },
+    ]);
+    app.dispose();
+  });
+  it('initializes already open YouTube documents when the engine connects', async () => {
+    const { app, engine, tabs, api } = fixture();
+    tabs.query.mockResolvedValue([{ id: 1 }] as never[]);
+    await app.handleMessage(
+      { type: 'engine:ready', instanceId: 'new', state: initialState() },
+      engine,
+    );
+    expect(api.scripting.executeScript).toHaveBeenCalledWith({
+      target: { tabId: 1 },
+      files: ['content.js'],
+    });
+  });
+  it('delivers to a running engine even if a cached readiness flag is missing', async () => {
+    const { app, values, tabs, source, registerEngine } = fixture();
+    registerEngine();
+    delete values.engineReadyTab;
+    await app.handleMessage({ type: 'reader:command', command: command.command }, source);
+    expect(tabs.sendMessage).toHaveBeenCalledWith(7, command);
+  });
   it('recovers the serial lane after a rejected operation while preserving order', async () => {
     const serial = new SerialExecutor();
     const order: number[] = [];
@@ -153,8 +291,7 @@ describe('background ownership and delivery', () => {
     expect(
       await app.handleMessage({ type: 'reader:command', command: command.command }, source),
     ).toEqual({ ok: false, error: 'Audio failed' });
-    expect(values.pendingCommands).toBeUndefined();
-    expect(values.engineReadyTab).toBe(7);
+    expect(values.pendingCommands).toEqual([]);
     expect(tabs.create).not.toHaveBeenCalled();
   });
 
@@ -166,7 +303,9 @@ describe('background ownership and delivery', () => {
       await app.handleMessage({ type: 'reader:command', command: command.command }, source),
     ).toMatchObject({ ok: true });
     expect(values.pendingCommands).toEqual([command]);
-    expect(values.engineReadyTab).toBeUndefined();
+    await app.handleMessage({ type: 'reader:get-state' }, source);
+    expect(values.pendingCommands).toEqual([]);
+    expect(tabs.sendMessage).toHaveBeenLastCalledWith(7, command);
   });
 
   it('serializes old-tab cleanup before registering a newly opened engine', async () => {
@@ -202,10 +341,12 @@ describe('background ownership and delivery', () => {
     values.pendingCommands = [command];
     tabs.sendMessage.mockRejectedValueOnce(new Error('No receiver'));
     expect(
-      await app.handleMessage({ type: 'engine:ready', instanceId: 'new' }, engine),
-    ).toMatchObject({ ok: false });
+      await app.handleMessage(
+        { type: 'engine:ready', instanceId: 'new', state: initialState() },
+        engine,
+      ),
+    ).toMatchObject({ ok: true });
     expect(values.pendingCommands).toEqual([command]);
-    expect(values.engineReadyTab).toBeUndefined();
   });
 
   it('ignores stale engine states and rejects malformed state snapshots', async () => {

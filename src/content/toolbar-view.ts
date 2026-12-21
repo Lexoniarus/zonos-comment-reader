@@ -70,41 +70,32 @@ export class ToolbarView {
     this.element.append(row, this.status, this.current, this.setup);
   }
 
-  render(
-    state: ReaderState,
-    comments: ExtractedComment[],
-    videoId: string | null | undefined,
-    tabId: number | undefined,
-    error: string,
-  ): void {
-    const relevant = !state.videoId || (state.videoId === videoId && state.sourceTabId === tabId);
-    const active = relevant && Boolean(state.current || state.queue.length);
-    this.needsActivation = ['needs-activation', 'error'].includes(state.status);
+  render(state: ReaderState, comments: ExtractedComment[], error: string): void {
+    const active = Boolean(state.current || state.queue.length);
+    this.needsActivation = ['idle', 'needs-activation', 'error'].includes(state.status);
     this.play.textContent = this.needsActivation ? 'Einrichten' : 'Start';
-    this.play.disabled = !active || state.status === 'playing' || state.status === 'loading';
+    this.play.disabled =
+      (!this.needsActivation && !active) ||
+      state.status === 'playing' ||
+      state.status === 'loading';
     this.pause.disabled = !active || state.status !== 'playing';
     this.next.disabled = !active;
     this.stop.disabled = !active;
     this.batch.disabled = comments.length === 0;
     this.voices.value = state.voiceMode;
-    this.voices.disabled = !relevant && Boolean(state.current || state.queue.length);
     const progress =
       state.progress && state.progress.total > 0
         ? ` ${Math.min(100, Math.round((100 * state.progress.loaded) / state.progress.total))} %`
         : '';
-    const message = relevant
-      ? state.message + progress
-      : 'Ein anderes Video wird vorgelesen. „Vorlesen“ startet hier neu.';
     this.status.textContent =
-      error || `${message} · ${relevant ? state.queue.length : 0} in der Warteschlange`;
-    this.current.hidden = !relevant || !state.current;
+      error || `${state.message}${progress} · ${state.queue.length} in der Warteschlange`;
+    this.current.hidden = !state.current;
     const voice = VOICES.find((entry) => entry.id === state.currentVoice);
-    this.current.textContent =
-      relevant && state.current
-        ? `${state.current.author} · ${voice?.label ?? 'Stimme'}: ${state.current.text.slice(0, 150)}${state.current.text.length > 150 ? '…' : ''}`
-        : '';
+    this.current.textContent = state.current
+      ? `${state.current.author} · ${voice?.label ?? 'Stimme'}: ${state.current.text.slice(0, 150)}${state.current.text.length > 150 ? '…' : ''}`
+      : '';
     this.setup.hidden = !error && !this.needsActivation;
-    this.updateComments(comments, state, relevant);
+    this.updateComments(comments, state);
   }
 
   dispose(): void {
@@ -114,11 +105,7 @@ export class ToolbarView {
     this.element.remove();
   }
 
-  private updateComments(
-    comments: ExtractedComment[],
-    state: ReaderState,
-    relevant: boolean,
-  ): void {
+  private updateComments(comments: ExtractedComment[], state: ReaderState): void {
     const elements = new Set(comments.map((entry) => entry.element));
     for (const [element, controls] of this.controls) {
       if (!elements.has(element)) {
@@ -133,10 +120,9 @@ export class ToolbarView {
         controls = this.createCommentControls(entry);
         this.controls.set(entry.element, controls);
       }
-      const queued =
-        relevant &&
-        (state.current?.id === entry.comment.id ||
-          state.queue.some((item) => item.id === entry.comment.id));
+      const queued = [state.current, ...state.queue].some(
+        (item) => item?.id === entry.comment.id && item.videoId === entry.comment.videoId,
+      );
       controls.add.disabled = Boolean(queued);
       controls.add.textContent = queued ? '✓' : '+';
       controls.add.setAttribute(
