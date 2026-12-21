@@ -4,7 +4,6 @@ const MESSAGE_TYPES = new Set([
   'reader:command',
   'reader:get-state',
   'reader:open-engine',
-  'reader:navigated',
   'engine:ready',
   'engine:state',
 ]);
@@ -19,21 +18,7 @@ export function isBackgroundMessage(value: unknown): value is { type: string } {
   );
 }
 
-export function parseVideoId(url?: string): string | null {
-  if (!url) return null;
-  try {
-    const parsed = new URL(url);
-    return parsed.protocol === 'https:' &&
-      parsed.hostname === 'www.youtube.com' &&
-      parsed.pathname === '/watch'
-      ? parsed.searchParams.get('v')
-      : null;
-  } catch {
-    return null;
-  }
-}
-
-export function parseReaderCommand(value: unknown, videoId: string): ReaderCommand {
+export function parseReaderCommand(value: unknown): ReaderCommand {
   if (!value || typeof value !== 'object') throw new Error('Ungültiger Vorleseauftrag.');
   const command = value as Record<string, unknown>;
   if (
@@ -54,7 +39,9 @@ export function parseReaderCommand(value: unknown, videoId: string): ReaderComma
       if (!value || typeof value !== 'object') throw new Error('Ungültiger Kommentar.');
       const item = value as Record<string, unknown>;
       if (
-        item.videoId !== videoId ||
+        typeof item.videoId !== 'string' ||
+        !item.videoId ||
+        item.videoId.length > 200 ||
         typeof item.id !== 'string' ||
         !item.id ||
         typeof item.authorKey !== 'string' ||
@@ -66,7 +53,7 @@ export function parseReaderCommand(value: unknown, videoId: string): ReaderComma
         throw new Error('Ungültiger Kommentar.');
       return {
         id: item.id,
-        videoId,
+        videoId: item.videoId,
         authorKey: item.authorKey,
         author: item.author,
         text: item.text,

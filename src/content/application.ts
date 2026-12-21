@@ -24,7 +24,6 @@ interface ContentEnvironment {
 
 export class ContentApplication {
   private state = initialState();
-  private ownTabId: number | undefined;
   private currentVideoId: string | null | undefined;
   private comments: ExtractedComment[] = [];
   private localError = '';
@@ -34,6 +33,7 @@ export class ContentApplication {
   private timer: number | undefined;
   private generation = 0;
   private started = false;
+  private receivedState = 0;
 
   constructor(private readonly environment: ContentEnvironment) {}
 
@@ -41,6 +41,9 @@ export class ContentApplication {
     if (this.started) return;
     this.started = true;
     const { document, window, runtime, MutationObserver } = this.environment;
+    document.querySelectorAll('[data-zcr], #zcr-content-style').forEach((element) => {
+      element.remove();
+    });
     this.style = document.createElement('style');
     this.style.id = 'zcr-content-style';
     this.style.textContent = CONTENT_STYLES;
@@ -55,6 +58,8 @@ export class ContentApplication {
     document.addEventListener('yt-navigate-finish', this.scheduleUpdate);
     window.addEventListener('popstate', this.scheduleUpdate);
     window.addEventListener('pagehide', this.onPageHide);
+    window.addEventListener('pageshow', this.onResume);
+    window.addEventListener('focus', this.onResume);
     runtime.onMessage.addListener(this.onMessage);
     void this.request({ type: 'reader:get-state' });
     this.scheduleUpdate();
@@ -72,6 +77,8 @@ export class ContentApplication {
     document.removeEventListener('yt-navigate-finish', this.scheduleUpdate);
     window.removeEventListener('popstate', this.scheduleUpdate);
     window.removeEventListener('pagehide', this.onPageHide);
+    window.removeEventListener('pageshow', this.onResume);
+    window.removeEventListener('focus', this.onResume);
     runtime.onMessage.removeListener(this.onMessage);
     this.view?.dispose();
     this.view = null;
@@ -87,15 +94,17 @@ export class ContentApplication {
 
   private async request(message: ContentRequest): Promise<void> {
     const generation = this.generation;
+    const receivedState = this.receivedState;
     try {
       const reply: unknown = await this.environment.runtime.sendMessage(message);
       if (!this.started || generation !== this.generation) return;
       if (!isReaderReply(reply))
-        throw new Error('Die Erweiterung antwortet nicht. Bitte YouTube neu laden.');
+        throw new Error(
+          'Die Erweiterung antwortet nicht. Bitte den Zonos-Tab öffnen und erneut versuchen.',
+        );
       if (!reply.ok) throw new Error(reply.error);
       this.localError = '';
-      if (reply.tabId !== undefined) this.ownTabId = reply.tabId;
-      if (reply.state) this.state = reply.state;
+      if (reply.state && receivedState === this.receivedState) this.state = reply.state;
     } catch (error) {
       if (!this.started || generation !== this.generation) return;
       this.localError = error instanceof Error ? error.message : String(error);
@@ -108,13 +117,7 @@ export class ContentApplication {
   }
 
   private render(): void {
-    this.view?.render(
-      this.state,
-      this.comments,
-      this.currentVideoId,
-      this.ownTabId,
-      this.localError,
-    );
+    this.view?.render(this.state, this.comments, this.localError);
   }
 
   private readonly onMessage = (message: unknown): void => {
@@ -127,6 +130,8 @@ export class ContentApplication {
       isReaderState(message.state)
     ) {
       this.state = message.state;
+      this.receivedState++;
+      this.localError = '';
       this.render();
     }
   };
@@ -134,6 +139,12 @@ export class ContentApplication {
   private readonly onPageHide = (event: PageTransitionEvent): void => {
     // A cached document resumes without running the content bootstrap again.
     if (!event.persisted) this.dispose();
+  };
+
+  private readonly onResume = (): void => {
+    if (!this.started) return;
+    void this.request({ type: 'reader:get-state' });
+    this.scheduleUpdate();
   };
 
   private readonly scheduleUpdate = (): void => {
@@ -149,7 +160,6 @@ export class ContentApplication {
     if (this.currentVideoId !== videoId) {
       this.currentVideoId = videoId;
       this.localError = '';
-      void this.request({ type: 'reader:navigated', videoId });
     }
     if (!videoId) {
       this.view?.dispose();

@@ -52,8 +52,7 @@ class FakeEngine implements SpeechEngine {
 
 describe('reader lifecycle and queue', () => {
   let engine: FakeEngine, audio: FakeAudio, controller: ReaderController, states: ReaderState[];
-  const command = async (value: ReaderCommand, sourceTabId = 1, videoId = 'video1') =>
-    controller.command({ type: 'engine:command', command: value, sourceTabId, videoId });
+  const command = (value: ReaderCommand) => controller.command(value);
   beforeEach(() => {
     vi.useFakeTimers();
     engine = new FakeEngine();
@@ -64,6 +63,15 @@ describe('reader lifecycle and queue', () => {
   afterEach(async () => {
     await controller.dispose();
     vi.useRealTimers();
+  });
+  it('appends comments from another video without replacing the existing queue', async () => {
+    await command({ type: 'enqueue', comments: [comment('a')] });
+    await command({ type: 'enqueue', comments: [comment('a', 'other', 'video2')] });
+    await command({ type: 'enqueue', comments: [comment('a', 'other', 'video2')] });
+    expect(controller.snapshot().queue.map((item) => `${item.videoId}:${item.id}`)).toEqual([
+      'video1:a',
+      'video2:a',
+    ]);
   });
   it('queues before one-time audio activation without downloading or speaking', async () => {
     await command({ type: 'play', comments: [comment('a')] });
@@ -130,20 +138,20 @@ describe('reader lifecycle and queue', () => {
       expect(audio.paused).toBe(status === 'paused');
     },
   );
-  it('does not let another source tab stop the active video', async () => {
+  it('stops the shared queue without a video or tab owner', async () => {
     await command({ type: 'play', comments: [comment('a')] });
-    await command({ type: 'stop' }, 2);
-    expect(controller.snapshot().queue).toHaveLength(1);
+    await command({ type: 'stop' });
+    expect(controller.snapshot().queue).toHaveLength(0);
   });
-  it('resets voices on a new video, keeping the global voice mode', async () => {
+  it('preserves author voices across videos and keeps the global voice mode', async () => {
     await controller.activate();
     await command({ type: 'play', comments: [comment('a'), comment('b')] });
     await vi.advanceTimersByTimeAsync(500);
-    await command({ type: 'play', comments: [comment('b', 'b', 'video2')] }, 1, 'video2');
+    await command({ type: 'play', comments: [comment('b', 'b', 'video2')] });
     await vi.advanceTimersByTimeAsync(10);
-    expect(engine.calls.at(-1)?.voice).toBe('liesel');
-    await command({ type: 'set-voice', mode: 'sakura' }, 1, 'video2');
-    await command({ type: 'play', comments: [comment('x', 'x', 'video2')] }, 1, 'video2');
+    expect(engine.calls.at(-1)?.voice).toBe('wolfgang');
+    await command({ type: 'set-voice', mode: 'sakura' });
+    await command({ type: 'play', comments: [comment('x', 'x', 'video2')] });
     await vi.advanceTimersByTimeAsync(10);
     expect(engine.calls.at(-1)?.voice).toBe('sakura');
   });

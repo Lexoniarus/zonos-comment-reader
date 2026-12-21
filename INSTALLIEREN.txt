@@ -7,18 +7,22 @@ Zonos Comment Reader – einfach einrichten
    und "Entpackte Erweiterung laden". Ausgewählt wird der Ordner Erweiterung.
 4. Die Erweiterung öffnet ihre Ersteinrichtung. "Stimmen starten" wählen und
    den ersten Download von ungefähr 1 GB abwarten. Danach "Zu YouTube" anklicken.
-5. YouTube-Seiten neu laden. Unter den Kommentaren erscheint "Vorlesen".
+5. Unter den YouTube-Kommentaren erscheint "Vorlesen". Bereits offene Seiten
+   werden automatisch eingerichtet.
 
 Der Stimmen-Tab bleibt geöffnet; alle Kommentare steuerst du auf YouTube.
+Kommentare aus verschiedenen Videos und Tabs landen mit + in derselben Queue.
+Video-Wechsel und das Schließen von YouTube-Tabs unterbrechen die Queue nicht.
 Kein Konto, Python oder Administratorzugriff erforderlich.
 Voraussetzung: aktueller Desktop-Chrome mit WebGPU/Hardwarebeschleunigung.
 
 Bei Updates die Windows-Einrichtung erneut ausführen und in chrome://extensions
-bei Zonos Comment Reader auf Neu laden klicken. Anschließend YouTube neu laden.
+bei Zonos Comment Reader auf Neu laden klicken. Einen alten Stimmen-Tab schließen
+und Zonos über das Erweiterungssymbol wieder öffnen. YouTube wird automatisch eingerichtet.
 Manuell installierte Erweiterungen bleiben in ihrem bisherigen dauerhaften Ordner.
 Beim ersten Wechsel von einer alten manuellen Installation zum Windows-Helfer
 den alten Zonos-Eintrag in Chrome entfernen, bevor der neue Ordner geladen wird.
-Nur eine Version aktiviert lassen und danach YouTube neu laden.
+Nur eine Version aktiviert lassen.
 
 Hilfe, Quellcode und Updates:
 https://github.com/Lexoniarus/zonos-comment-reader

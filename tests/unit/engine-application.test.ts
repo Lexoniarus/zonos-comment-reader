@@ -62,6 +62,7 @@ function setup(sendMessage = vi.fn(async (_message: unknown): Promise<unknown> =
     tabs: {
       update: vi.fn(async () => ({})),
       create: vi.fn(async () => ({})),
+      query: vi.fn(async () => []),
     } as unknown as Environment['tabs'],
     storage: { get: vi.fn(async () => ({})) } as unknown as Environment['storage'],
     createController: (callback) => {
@@ -83,6 +84,29 @@ function setup(sendMessage = vi.fn(async (_message: unknown): Promise<unknown> =
 }
 
 describe('engine application lifecycle', () => {
+  it('waits for the initial handshake before enabling the first audio activation', async () => {
+    let resolve!: (value: unknown) => void;
+    const { app, controller } = setup(
+      vi.fn(
+        () =>
+          new Promise((done) => {
+            resolve = done;
+          }),
+      ),
+    );
+    const started = app.start();
+    await vi.waitFor(() => expect(resolve).toBeTypeOf('function'));
+    const activate = document.getElementById('activate') as HTMLButtonElement;
+    expect(activate.disabled).toBe(true);
+    activate.click();
+    expect(controller.activate).not.toHaveBeenCalled();
+    resolve({ ok: true });
+    await started;
+    expect(activate.disabled).toBe(false);
+    activate.click();
+    await vi.waitFor(() => expect(controller.activate).toHaveBeenCalledTimes(1));
+    await app.dispose();
+  });
   it('owns one listener set and six voice chips, and releases controls on disposal', async () => {
     const { app, controller, listeners } = setup();
     await app.start();
@@ -113,7 +137,12 @@ describe('engine application lifecycle', () => {
     expect(document.getElementById('detail')!.textContent).toBe(
       'Dieser Stimmen-Tab ist nicht aktiv.',
     );
-    expect((document.getElementById('activate') as HTMLButtonElement).hidden).toBe(true);
+    expect(document.getElementById('activate')!.textContent).toBe('Erneut verbinden');
+    rejected.sendMessage.mockResolvedValue({ ok: true });
+    document.getElementById('activate')!.click();
+    await vi.waitFor(() =>
+      expect(document.getElementById('activate')!.textContent).toBe('Stimmen starten'),
+    );
     await rejected.app.dispose();
     const stateRejected = setup(
       vi.fn(async (message: unknown) =>
@@ -203,25 +232,31 @@ describe('engine application lifecycle', () => {
       ),
     );
     await app.start();
-    setState({ ...initialState(), status: 'ready', sourceTabId: 12, videoId: 'video123' });
+    setState({ ...initialState(), status: 'ready' });
     controller.command.mockImplementation(async () => {
-      setState({ ...initialState(), status: 'ready', sourceTabId: 12, videoId: 'video123' });
+      setState({ ...initialState(), status: 'ready' });
     });
-    document.getElementById('return-youtube')!.click();
-    await Promise.resolve();
-    expect(environment.tabs.update).toHaveBeenCalledWith(12, { active: true });
     const reply = vi.fn();
     const listener = [...listeners][0]!;
     expect(
       listener(
-        { type: 'engine:command', command: { type: 'stop' }, sourceTabId: 12, videoId: 'video123' },
+        { type: 'engine:command', command: { type: 'stop' }, sourceTabId: 12 },
         { id: 'extension', url: 'chrome-extension://extension/background.js' },
         reply,
       ),
     ).toBe(true);
     await Promise.resolve();
     expect(controller.command).toHaveBeenCalled();
-    expect(reply).toHaveBeenCalledWith({ ok: true });
+    expect(reply).toHaveBeenCalledWith(
+      expect.objectContaining({
+        ok: true,
+        instanceId: 'test-instance',
+        state: expect.objectContaining({ status: 'ready' }),
+      }),
+    );
+    document.getElementById('return-youtube')!.click();
+    await Promise.resolve();
+    expect(environment.tabs.update).toHaveBeenCalledWith(12, { active: true });
     await app.dispose();
   });
 
@@ -235,10 +270,8 @@ describe('engine application lifecycle', () => {
     });
     await app.start();
     expect(controller.command).toHaveBeenCalledWith({
-      type: 'engine:command',
-      command: { type: 'set-voice', mode: 'sakura' },
-      sourceTabId: -1,
-      videoId: '',
+      type: 'set-voice',
+      mode: 'sakura',
     });
     expect(sendMessage.mock.calls.map(([message]) => (message as { type: string }).type)).toEqual([
       'engine:ready',
