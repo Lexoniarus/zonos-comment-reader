@@ -178,10 +178,10 @@ export class ContentApplication {
         openEngine: () => {
           void this.request({ type: 'reader:open-engine' });
         },
-        playBatch: () => {
+        enqueueBatch: () => {
           this.comments = extractComments(document, this.url);
           const comments = this.comments.slice(0, 10).map((entry) => entry.comment);
-          if (comments.length) this.command({ type: 'play', comments });
+          if (comments.length) this.command({ type: 'enqueue', comments });
         },
         readComment: (element, enqueue) => {
           const comment = extractComments(document, this.url).find(

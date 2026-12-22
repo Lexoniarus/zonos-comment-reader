@@ -105,9 +105,7 @@ test('real WebGPU: shared queue across videos, tabs and closed sources without r
     const second = await context.newPage();
     await second.goto('https://www.youtube.com/watch?v=real-b');
     await second.bringToFront();
-    await second
-      .getByRole('button', { name: 'Kommentar von @Bob zur Warteschlange hinzufügen', exact: true })
-      .click();
+    await second.getByRole('button', { name: '10 geladene Kommentare', exact: true }).click();
     await expect
       .poll(async () => (await state()).queue.map((item) => item.videoId))
       .toEqual(['real-b']);
