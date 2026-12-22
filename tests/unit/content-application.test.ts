@@ -41,6 +41,47 @@ function setup() {
 }
 
 describe('content application lifecycle', () => {
+  it.each(['idle', 'playing', 'paused'] as const)(
+    'appends up to ten freshly read comments when the reader is %s',
+    async (status) => {
+      const source = document.querySelector<HTMLElement>('ytd-comment-view-model')!;
+      for (let index = 2; index <= 12; index++) {
+        const element = source.cloneNode(true) as HTMLElement;
+        element.dataset.commentId = `comment-${index}`;
+        source.parentElement!.append(element);
+      }
+      const { app, listeners, sendMessage } = setup();
+      app.start();
+      await vi.advanceTimersByTimeAsync(250);
+      for (const listener of listeners)
+        listener({ type: 'reader:state', state: { ...initialState(), status } });
+      document.querySelector('#content-text')!.textContent = 'Aktueller Kommentartext';
+      const batch = [...document.querySelectorAll<HTMLButtonElement>('button')].find(
+        (button) => button.textContent === '10 geladene Kommentare',
+      )!;
+      batch.click();
+      await Promise.resolve();
+      expect(sendMessage).toHaveBeenLastCalledWith({
+        type: 'reader:command',
+        command: {
+          type: 'enqueue',
+          comments: [
+            expect.objectContaining({
+              id: 'one',
+              videoId: 'video123',
+              text: 'Aktueller Kommentartext',
+            }),
+            ...Array.from({ length: 9 }, (_, index) =>
+              expect.objectContaining({ id: `comment-${index + 2}`, videoId: 'video123' }),
+            ),
+          ],
+        },
+      });
+      expect(batch.title).toContain('Hängt');
+      app.dispose();
+    },
+  );
+
   it('refreshes missed playback state when returning to the tab, without losing a newer broadcast', async () => {
     const { app, listeners, sendMessage } = setup();
     app.start();

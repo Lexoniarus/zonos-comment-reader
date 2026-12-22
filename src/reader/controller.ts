@@ -210,6 +210,11 @@ export class ReaderController {
       }
       await this.audio.resume();
       if (runEpoch !== this.epoch || this.disposed) return;
+      // A pause may have completed while resume was still pending.
+      if (this.isPaused()) {
+        await this.audio.pause();
+        continue;
+      }
       const comment = this.state.queue.shift();
       if (!comment) return;
       const voice = this.getOrAssignVoice(comment);

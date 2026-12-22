@@ -5,7 +5,7 @@ import type { ExtractedComment } from './youtube';
 interface ToolbarActions {
   command(command: ReaderCommand): void;
   openEngine(): void;
-  playBatch(): void;
+  enqueueBatch(): void;
   readComment(element: HTMLElement, enqueue: boolean): void;
 }
 interface CommentControls {
@@ -45,9 +45,8 @@ export class ToolbarView {
     this.pause = this.createButton('Pause', () => actions.command({ type: 'pause' }));
     this.next = this.createButton('Weiter', () => actions.command({ type: 'next' }));
     this.stop = this.createButton('Stoppen', () => actions.command({ type: 'stop' }));
-    this.batch = this.createButton('10 geladene Kommentare', actions.playBatch);
-    this.batch.title =
-      'Ersetzt die Warteschlange und liest bis zu zehn bereits geladene Kommentare vor.';
+    this.batch = this.createButton('10 geladene Kommentare', actions.enqueueBatch);
+    this.batch.title = 'Hängt bis zu zehn bereits geladene Kommentare an die Warteschlange an.';
     const label = this.createElement('label', 'Stimmen', 'zcr-voice-label');
     this.voices = this.createElement('select');
     this.voices.setAttribute('aria-label', 'Stimmenmodus');

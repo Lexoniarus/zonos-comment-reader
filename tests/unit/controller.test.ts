@@ -264,6 +264,40 @@ describe('reader lifecycle and queue', () => {
     await vi.advanceTimersByTimeAsync(500);
     expect(controller.snapshot().status).toBe('ready');
   });
+  it('preserves pause and queued audio when resume completes after a pause command', async () => {
+    await controller.activate();
+    await command({ type: 'play', comments: [comment('a'), comment('b')] });
+    await vi.advanceTimersByTimeAsync(80);
+    expect(controller.snapshot().current).toBeNull();
+    let releaseResume!: () => void;
+    const pendingResume = new Promise<void>((resolve) => {
+      releaseResume = resolve;
+    });
+    const resume = vi.spyOn(audio, 'resume').mockImplementationOnce(async () => {
+      await pendingResume;
+      audio.paused = false;
+    });
+    const begin = vi.spyOn(audio, 'begin');
+    await vi.advanceTimersByTimeAsync(500);
+    expect(resume).toHaveBeenCalledOnce();
+    await command({ type: 'pause' });
+    expect(controller.snapshot().status).toBe('paused');
+    const samples = audio.samples.slice();
+    releaseResume();
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(controller.snapshot()).toMatchObject({
+      status: 'paused',
+      current: null,
+      queue: [comment('b')],
+    });
+    expect(audio.paused).toBe(true);
+    expect(audio.samples).toEqual(samples);
+    expect(begin).not.toHaveBeenCalled();
+    await command({ type: 'resume' });
+    await vi.advanceTimersByTimeAsync(500);
+    expect(begin).toHaveBeenCalledOnce();
+    expect(controller.snapshot()).toMatchObject({ status: 'ready', current: null, queue: [] });
+  });
 });
 
 describe('spoken comment preparation', () => {

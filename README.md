@@ -69,8 +69,10 @@ Siehe [Chrome-Verteilungsregeln](https://developer.chrome.com/docs/extensions/ho
 - **+** hängt einen Kommentar an die gemeinsame Warteschlange an, auch aus
   anderen Videos oder Tabs. Bei bereiter Engine beginnt eine ruhende Warteschlange
   automatisch. Derselbe Kommentar wird innerhalb der laufenden Queue einmal aufgenommen.
-- **10 geladene Kommentare** startet bis zu zehn bereits geladene, sichtbare
-  Kommentare in ihrer angezeigten Reihenfolge. Aufgeklappte Antworten zählen mit.
+- **10 geladene Kommentare** hängt bis zu zehn bereits geladene, sichtbare
+  Kommentare in ihrer angezeigten Reihenfolge an die gemeinsame Warteschlange an.
+  Laufende Wiedergabe oder Pause bleiben erhalten. Aufgeklappte Antworten zählen mit;
+  bereits vorgemerkte Kommentare werden nicht doppelt hinzugefügt.
 - **Start / Pause**, **Weiter** und **Stoppen** steuern die Wiedergabe. Solange
   die Stimmen noch nicht eingerichtet sind, führt **Einrichten** zum Stimmen-Tab.
 - **Sechs im Wechsel** verteilt Stimmen pro Autor. Wiederkehrende Autoren
@@ -90,8 +92,8 @@ Kommentaren liegt eine kurze Pause. Der Stimmen-Tab ist ein allgemeiner Vorleser
 Du kannst ihn vor den Videos öffnen und einmal starten. Video- und Tab-Wechsel,
 das Neuladen oder Schließen einer YouTube-Seite unterbrechen übernommene Kommentare
 nicht. Pause, Weiter, Stoppen und Stimmenwahl wirken von allen YouTube-Videoseiten
-auf dieselbe Warteschlange. Nur **Vorlesen**, **10 geladene Kommentare** und
-**Stoppen** ersetzen beziehungsweise leeren sie ausdrücklich.
+auf dieselbe Warteschlange. **Vorlesen** ersetzt sie ausdrücklich,
+**Stoppen** leert sie.
 
 ## Voraussetzungen und Grenzen
 
@@ -205,6 +207,8 @@ Das gezielte Architektur-Refactoring mit erneutem unabhängigem Review ist in
 und die behobenen Nachladeprobleme beschreibt [REVIEW-v0.1.3.md](docs/REVIEW-v0.1.3.md).
 Die vier gezielten Nacharbeiten an Kapselung, Benennung, GPU-Testhilfen und CSS
 sind in [REVIEW-v0.1.4.md](docs/REVIEW-v0.1.4.md) dokumentiert.
+Das korrigierte Anhängen von Zehner-Auswahlen und der erneute Code-Review sind in
+[REVIEW-v0.1.5.md](docs/REVIEW-v0.1.5.md) dokumentiert.
 
 ## Aufbau und Entwicklung
 
